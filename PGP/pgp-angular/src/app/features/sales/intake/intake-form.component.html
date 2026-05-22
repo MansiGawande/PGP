@@ -1,0 +1,238 @@
+<div class="page-content">
+
+  <div class="page-header">
+    <div>
+      <h2 class="page-header__title">{{ draftId() ? 'Edit Draft' : 'New Client Intake' }}</h2>
+      <p class="page-header__subtitle">Fill in the project details to generate an AI-powered proposal.</p>
+    </div>
+    <a routerLink="/sales/proposals" class="btn btn-secondary">
+      <svg viewBox="0 0 20 20" fill="currentColor" width="16" height="16"><path fill-rule="evenodd" d="M9.707 16.707a1 1 0 01-1.414 0l-6-6a1 1 0 010-1.414l6-6a1 1 0 011.414 1.414L5.414 9H17a1 1 0 110 2H5.414l4.293 4.293a1 1 0 010 1.414z" clip-rule="evenodd"/></svg>
+      My Proposals
+    </a>
+  </div>
+
+  @if (success()) { <div class="alert alert--success">{{ success() }}</div> }
+  @if (error())   { <div class="alert alert--error">{{ error() }}</div> }
+
+  <form [formGroup]="form" novalidate class="intake-layout">
+
+    <!-- ── SECTION 1: Client Information ───────────────────── -->
+    <div class="card section-card">
+      <div class="card__header section-card__header">
+        <span class="section-num">1</span>
+        <div><h3>Client Information</h3><p>Who is this proposal for?</p></div>
+      </div>
+      <div class="card__body grid-2">
+        <div class="form-group">
+          <label>Company Name</label>
+          <input type="text" class="form-control" formControlName="clientCompanyName" placeholder="Acme Corporation" />
+        </div>
+        <div class="form-group">
+          <label>Contact Person</label>
+          <input type="text" class="form-control" formControlName="clientContactName" placeholder="Jane Doe" />
+        </div>
+        <div class="form-group grid-span-2">
+          <label>Contact Email</label>
+          <input type="email" class="form-control" formControlName="clientEmail" placeholder="jane@acme.com" />
+          @if (form.get('clientEmail')?.invalid && form.get('clientEmail')?.touched) {
+            <span class="form-error">Enter a valid email address.</span>
+          }
+        </div>
+      </div>
+    </div>
+
+    <!-- ── SECTION 2: Project Overview ─────────────────────── -->
+    <div class="card section-card">
+      <div class="card__header section-card__header">
+        <span class="section-num">2</span>
+        <div><h3>Project Overview</h3><p>High-level project details.</p></div>
+      </div>
+      <div class="card__body">
+        <div class="form-group">
+          <label>Project Title <span class="required">*</span></label>
+          <input type="text" class="form-control" formControlName="projectTitle" placeholder="e.g. E-Commerce Platform Redesign" />
+          @if (form.get('projectTitle')?.invalid && form.get('projectTitle')?.touched) {
+            <span class="form-error">Project title is required.</span>
+          }
+        </div>
+        <div class="grid-2" style="margin-top:0">
+          <div class="form-group">
+            <label>Project Type</label>
+            <select class="form-control" formControlName="projectType">
+              <option value="">Select type...</option>
+              @for (t of projectTypes; track t) { <option [value]="t">{{ t }}</option> }
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Industry</label>
+            <select class="form-control" formControlName="industry">
+              <option value="">Select industry...</option>
+              @for (i of industries; track i) { <option [value]="i">{{ i }}</option> }
+            </select>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── SECTION 3: Requirements ──────────────────────────── -->
+    <div class="card section-card">
+      <div class="card__header section-card__header">
+        <span class="section-num">3</span>
+        <div><h3>Requirements</h3><p>Define deliverables and technical needs.</p></div>
+      </div>
+      <div class="card__body">
+        <div class="form-group">
+          <label>Key Deliverables</label>
+          <textarea class="form-control" formControlName="keyDeliverables" rows="3"
+            placeholder="e.g. Responsive web app, REST API, Admin dashboard, Mobile app (iOS & Android)..."></textarea>
+        </div>
+        <div class="form-group">
+          <label>Technology Preferences</label>
+          <input type="text" class="form-control" formControlName="techPreferences"
+            placeholder="e.g. React, .NET Core, Azure, PostgreSQL..." />
+        </div>
+        <div class="form-group">
+          <label>
+            Project Description
+            <span class="char-counter" [class.char-counter--warn]="descLen > 0 && descLen < 100"
+                  [class.char-counter--ok]="descLen >= 100">
+              {{ descLen }} / 100 min
+            </span>
+          </label>
+          <textarea class="form-control" formControlName="projectDescription" rows="6"
+            placeholder="Describe the client's business problem, current pain points, expected outcomes, and scope in detail (minimum 100 characters)..."></textarea>
+          @if (form.get('projectDescription')?.invalid && form.get('projectDescription')?.touched) {
+            <span class="form-error">Project description must be at least 100 characters.</span>
+          }
+        </div>
+        <div class="form-group">
+          <label>Additional Notes</label>
+          <textarea class="form-control" formControlName="additionalNotes" rows="2"
+            placeholder="Any constraints, special requirements, or follow-up notes..."></textarea>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── SECTION 4: Budget & Timeline ────────────────────── -->
+    <div class="card section-card">
+      <div class="card__header section-card__header">
+        <span class="section-num">4</span>
+        <div><h3>Budget &amp; Timeline</h3><p>Scope the engagement financially.</p></div>
+      </div>
+      <div class="card__body grid-2">
+        <div class="form-group">
+          <label>Budget Range (USD)</label>
+          <div class="currency-input">
+            <span class="currency-symbol">$</span>
+            <input type="number" class="form-control" formControlName="budgetRange"
+                   placeholder="50000" min="1" />
+          </div>
+          @if (form.get('budgetRange')?.invalid && form.get('budgetRange')?.touched) {
+            <span class="form-error">Budget must be a positive value.</span>
+          }
+        </div>
+        <div class="form-group">
+          <label>Timeline Expectation</label>
+          <select class="form-control" formControlName="timelineExpectation">
+            <option value="">Select timeline...</option>
+            @for (t of timelines; track t) { <option [value]="t">{{ t }}</option> }
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── SECTION 5: Classification Tags ──────────────────── -->
+    <div class="card section-card">
+      <div class="card__header section-card__header">
+        <span class="section-num">5</span>
+        <div><h3>Classification Tags</h3><p>Tag by vertical, service, and geography for searchability.</p></div>
+      </div>
+      <div class="card__body grid-3">
+        <div class="form-group">
+          <label>Industry Vertical</label>
+          <select class="form-control" formControlName="industryVertical">
+            <option value="">Select...</option>
+            @for (v of industryVerticals; track v) { <option [value]="v">{{ v }}</option> }
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Service Line</label>
+          <select class="form-control" formControlName="serviceLine">
+            <option value="">Select...</option>
+            @for (s of serviceLines; track s) { <option [value]="s">{{ s }}</option> }
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Geography</label>
+          <select class="form-control" formControlName="geography">
+            <option value="">Select...</option>
+            @for (g of geographies; track g) { <option [value]="g">{{ g }}</option> }
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── SECTION 6: Reference Documents ──────────────────── -->
+    <div class="card section-card">
+      <div class="card__header section-card__header">
+        <span class="section-num">6</span>
+        <div>
+          <h3>Reference Documents</h3>
+          <p>Upload RFP, SOW, email threads or any context files (PDF, DOCX, TXT — max 20 MB each).</p>
+        </div>
+      </div>
+      <div class="card__body">
+        <label class="file-drop-zone" for="doc-upload">
+          <input id="doc-upload" type="file" multiple accept=".pdf,.docx,.txt"
+                 (change)="onFilesAdded($event)" style="display:none" />
+          <svg viewBox="0 0 20 20" fill="currentColor" width="32" height="32">
+            <path fill-rule="evenodd" d="M3 17a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zM6.293 6.707a1 1 0 010-1.414l3-3a1 1 0 011.414 0l3 3a1 1 0 01-1.414 1.414L11 5.414V13a1 1 0 11-2 0V5.414L7.707 6.707a1 1 0 01-1.414 0z" clip-rule="evenodd"/>
+          </svg>
+          <span>Click to add files or drop here</span>
+          <small>PDF, DOCX, TXT · Max 20 MB per file</small>
+        </label>
+
+        @if (pendingFiles.length > 0) {
+          <div class="file-list">
+            @for (file of pendingFiles; track file.name; let i = $index) {
+              <div class="file-item">
+                <svg viewBox="0 0 20 20" fill="currentColor" width="16" height="16"><path fill-rule="evenodd" d="M4 4a2 2 0 012-2h4.586A2 2 0 0112 2.586L15.414 6A2 2 0 0116 7.414V16a2 2 0 01-2 2H6a2 2 0 01-2-2V4z" clip-rule="evenodd"/></svg>
+                <span class="file-item__name">{{ file.name }}</span>
+                <span class="file-item__size">{{ (file.size / 1024).toFixed(0) }} KB</span>
+                <button type="button" class="file-item__remove" (click)="removeFile(i)">×</button>
+              </div>
+            }
+          </div>
+        }
+      </div>
+    </div>
+
+    <!-- ── Action bar ──────────────────────────────────────── -->
+    <div class="intake-actions">
+      <div class="intake-actions__left">
+        <a routerLink="/sales/proposals" class="btn btn-ghost">Cancel</a>
+      </div>
+      <div class="intake-actions__right">
+        <button type="button" class="btn btn-secondary" (click)="saveAsDraft()" [disabled]="saving() || loading()">
+          @if (saving()) { <span class="spinner spinner--primary"></span> } @else {
+            <svg viewBox="0 0 20 20" fill="currentColor" width="15" height="15">
+              <path d="M7.707 10.293a1 1 0 10-1.414 1.414l3 3a1 1 0 001.414 0l3-3a1 1 0 00-1.414-1.414L11 11.586V6h5a2 2 0 012 2v7a2 2 0 01-2 2H4a2 2 0 01-2-2V8a2 2 0 012-2h5v5.586l-1.293-1.293z"/>
+            </svg>
+          }
+          Save as Draft
+        </button>
+        <button type="button" class="btn btn-primary btn-lg" (click)="submitForReview()" [disabled]="loading() || saving()">
+          @if (loading() || uploadingDocs()) {
+            <span class="spinner"></span> {{ uploadingDocs() ? 'Uploading docs...' : 'Submitting...' }}
+          } @else {
+            <svg viewBox="0 0 20 20" fill="currentColor" width="15" height="15">
+              <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-8.707l-3-3a1 1 0 00-1.414 0l-3 3a1 1 0 001.414 1.414L9 9.414V13a1 1 0 102 0V9.414l1.293 1.293a1 1 0 001.414-1.414z" clip-rule="evenodd"/>
+            </svg>
+            Submit for Review
+          }
+        </button>
+      </div>
+    </div>
+
+  </form>
+</div>

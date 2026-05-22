@@ -1,0 +1,100 @@
+<div class="page-content">
+
+  <div class="page-header">
+    <div>
+      <h2 class="page-header__title">{{ isSalesRep ? 'My Proposals' : 'All Proposals' }}</h2>
+      <p class="page-header__subtitle">{{ isSalesRep ? 'Track your submitted intake forms.' : 'Review all submitted proposals.' }}</p>
+    </div>
+    @if (isSalesRep) {
+      <a routerLink="/sales/intake" class="btn btn-primary">
+        <svg viewBox="0 0 20 20" fill="currentColor" width="16" height="16"><path fill-rule="evenodd" d="M10 3a1 1 0 011 1v5h5a1 1 0 110 2h-5v5a1 1 0 11-2 0v-5H4a1 1 0 110-2h5V4a1 1 0 011-1z" clip-rule="evenodd"/></svg>
+        New Intake
+      </a>
+    }
+  </div>
+
+  @if (error()) { <div class="alert alert--error">{{ error() }}</div> }
+
+  <!-- Filter tabs -->
+  <div class="filter-tabs">
+    <button class="filter-tab" [class.active]="filter() === 'all'" (click)="setFilter('all')">
+      All <span class="filter-tab__count">{{ proposals().length }}</span>
+    </button>
+    <button class="filter-tab" [class.active]="filter() === 'Draft'" (click)="setFilter('Draft')">
+      Drafts <span class="filter-tab__count">{{ countByStatus('Draft') }}</span>
+    </button>
+    <button class="filter-tab" [class.active]="filter() === 'Pending'" (click)="setFilter('Pending')">
+      Pending <span class="filter-tab__count filter-tab__count--pending">{{ countByStatus('Pending') }}</span>
+    </button>
+    <button class="filter-tab" [class.active]="filter() === 'InReview'" (click)="setFilter('InReview')">
+      In Review <span class="filter-tab__count filter-tab__count--review">{{ countByStatus('InReview') }}</span>
+    </button>
+  </div>
+
+  @if (loading()) {
+    <div class="loading-state"><div class="spinner spinner--primary"></div> Loading proposals...</div>
+  } @else if (filtered.length === 0) {
+    <div class="empty-state card">
+      <div class="card__body">
+        <svg viewBox="0 0 20 20" fill="currentColor" width="48" height="48">
+          <path fill-rule="evenodd" d="M4 4a2 2 0 012-2h4.586A2 2 0 0112 2.586L15.414 6A2 2 0 0116 7.414V16a2 2 0 01-2 2H6a2 2 0 01-2-2V4zm2 6a1 1 0 011-1h6a1 1 0 110 2H7a1 1 0 01-1-1zm1 3a1 1 0 100 2h6a1 1 0 100-2H7z" clip-rule="evenodd"/>
+        </svg>
+        <h3>No proposals yet</h3>
+        <p>{{ isSalesRep ? 'Start by creating your first intake form.' : 'No proposals found for the selected filter.' }}</p>
+        @if (isSalesRep) {
+          <a routerLink="/sales/intake" class="btn btn-primary" style="margin-top:12px">Create Intake Form</a>
+        }
+      </div>
+    </div>
+  } @else {
+    <div class="proposals-table card">
+      <table class="table">
+        <thead>
+          <tr>
+            <th>Project</th>
+            <th class="hide-mobile">Client</th>
+            <th>Type</th>
+            <th>Status</th>
+            <th class="hide-mobile">Documents</th>
+            <th class="hide-mobile">Date</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (p of filtered; track p.id) {
+            <tr>
+              <td>
+                <div class="proposal-title">{{ p.projectTitle }}</div>
+                @if (p.industryVertical || p.serviceLine) {
+                  <div class="proposal-tags">
+                    @if (p.industryVertical) { <span class="tag">{{ p.industryVertical }}</span> }
+                    @if (p.serviceLine)      { <span class="tag">{{ p.serviceLine }}</span> }
+                    @if (p.geography)        { <span class="tag tag--geo">{{ p.geography }}</span> }
+                  </div>
+                }
+              </td>
+              <td class="hide-mobile">
+                <div class="text-sm">{{ p.clientCompanyName || '—' }}</div>
+                <div class="text-xs muted">{{ p.clientContactName }}</div>
+              </td>
+              <td><span class="text-sm">{{ p.projectType || '—' }}</span></td>
+              <td><span class="status-badge" [class]="'status-badge--' + p.status.toLowerCase()">{{ p.status }}</span></td>
+              <td class="hide-mobile">
+                <span class="doc-count" [class.doc-count--has]="p.documentCount > 0">{{ p.documentCount }}</span>
+              </td>
+              <td class="hide-mobile text-xs muted">{{ p.createdAt | date:'mediumDate' }}</td>
+              <td>
+                @if (p.isDraft && isSalesRep) {
+                  <a [routerLink]="['/sales/intake', p.id]" class="btn btn-secondary btn-sm">Edit</a>
+                } @else {
+                  <a [routerLink]="['/sales/proposals', p.id]" class="btn btn-ghost btn-sm">View</a>
+                }
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+
+</div>

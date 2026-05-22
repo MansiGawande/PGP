@@ -1,0 +1,117 @@
+<div class="page-content">
+
+  <div class="page-header">
+    <div>
+      <h2 class="page-header__title">Team Members</h2>
+      <p class="page-header__subtitle">Manage all Sales Representatives and Solution Architects.</p>
+    </div>
+    <a routerLink="/admin/users/create" class="btn btn-primary">
+      <svg viewBox="0 0 20 20" fill="currentColor" width="16" height="16">
+        <path d="M8 9a3 3 0 100-6 3 3 0 000 6zM8 11a6 6 0 016 6H2a6 6 0 016-6zM16 7a1 1 0 10-2 0v1h-1a1 1 0 100 2h1v1a1 1 0 102 0v-1h1a1 1 0 100-2h-1V7z"/>
+      </svg>
+      Add Member
+    </a>
+  </div>
+
+  @if (success()) { <div class="alert alert--success">{{ success() }}</div> }
+  @if (error())   { <div class="alert alert--error">{{ error() }}</div> }
+
+  <!-- Filter tabs -->
+  <div class="filter-tabs">
+    <button class="filter-tab" [class.active]="filterRole() === 'all'" (click)="setFilter('all')">
+      All <span class="filter-tab__count">{{ users().length }}</span>
+    </button>
+    <button class="filter-tab" [class.active]="filterRole() === 'SalesRepresentative'" (click)="setFilter('SalesRepresentative')">
+      Sales Representatives
+      <span class="filter-tab__count filter-tab__count--sales">{{ users().filter(u => u.role === 'SalesRepresentative').length }}</span>
+    </button>
+    <button class="filter-tab" [class.active]="filterRole() === 'SolutionArchitect'" (click)="setFilter('SolutionArchitect')">
+      Solution Architects
+      <span class="filter-tab__count filter-tab__count--arch">{{ users().filter(u => u.role === 'SolutionArchitect').length }}</span>
+    </button>
+  </div>
+
+  @if (loading()) {
+    <div class="loading-state">
+      <div class="spinner spinner--primary"></div>
+      <span>Loading team members...</span>
+    </div>
+  } @else if (filtered.length === 0) {
+    <div class="empty-state card">
+      <div class="card__body">
+        <svg viewBox="0 0 20 20" fill="currentColor" width="48" height="48">
+          <path d="M9 6a3 3 0 11-6 0 3 3 0 016 0zM17 6a3 3 0 11-6 0 3 3 0 016 0zM12.93 17c.046-.327.07-.66.07-1a6.97 6.97 0 00-1.5-4.33A5 5 0 0119 16v1h-6.07zM6 11a5 5 0 015 5v1H1v-1a5 5 0 015-5z"/>
+        </svg>
+        <h3>No members found</h3>
+        <p>There are no team members matching this filter.</p>
+        <a routerLink="/admin/users/create" class="btn btn-primary" style="margin-top: 12px;">Create first member</a>
+      </div>
+    </div>
+  } @else {
+    <div class="user-grid">
+      @for (user of filtered; track user.id) {
+        <div class="user-card card">
+          <div class="user-card__header">
+
+            <!-- Avatar -->
+            <div class="user-card__avatar-wrap">
+              @if (user.profilePictureUrl) {
+                <img [src]="apiBase + user.profilePictureUrl"
+                     class="avatar avatar--lg" [alt]="user.fullName" />
+              } @else {
+                <div class="avatar-placeholder avatar-placeholder--lg">
+                  {{ getInitials(user.fullName) }}
+                </div>
+              }
+            </div>
+
+            <!-- Name + role -->
+            <div class="user-card__meta">
+              <h4 class="user-card__name">{{ user.fullName }}</h4>
+              <span class="badge"
+                    [class.badge--sales]="user.role === 'SalesRepresentative'"
+                    [class.badge--architect]="user.role === 'SolutionArchitect'">
+                {{ user.role === 'SalesRepresentative' ? 'Sales Representative' : 'Solution Architect' }}
+              </span>
+            </div>
+
+          </div>
+          <div class="user-card__body">
+
+            <div class="user-card__info">
+              <svg viewBox="0 0 20 20" fill="currentColor"><path d="M2.003 5.884L10 9.882l7.997-3.998A2 2 0 0016 4H4a2 2 0 00-1.997 1.884zM18 8.118l-8 4-8-4V14a2 2 0 002 2h12a2 2 0 002-2V8.118z"/></svg>
+              <span>{{ user.email }}</span>
+            </div>
+
+            @if (user.phoneNumber) {
+              <div class="user-card__info">
+                <svg viewBox="0 0 20 20" fill="currentColor"><path d="M2 3a1 1 0 011-1h2.153a1 1 0 01.986.836l.74 4.435a1 1 0 01-.54 1.06l-1.548.773a11.037 11.037 0 006.105 6.105l.774-1.548a1 1 0 011.059-.54l4.435.74a1 1 0 01.836.986V17a1 1 0 01-1 1h-2C7.82 18 2 12.18 2 5V3z"/></svg>
+                <span>{{ user.phoneNumber }}</span>
+              </div>
+            }
+
+            <div class="user-card__info user-card__info--muted">
+              <svg viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M6 2a1 1 0 00-1 1v1H4a2 2 0 00-2 2v10a2 2 0 002 2h12a2 2 0 002-2V6a2 2 0 00-2-2h-1V3a1 1 0 10-2 0v1H7V3a1 1 0 00-1-1zm0 5a1 1 0 000 2h8a1 1 0 100-2H6z" clip-rule="evenodd"/></svg>
+              <span>Joined {{ user.createdAt | date:'mediumDate' }}</span>
+            </div>
+
+          </div>
+          <div class="card__footer user-card__actions">
+            <button class="btn btn-danger btn-sm" (click)="confirmDelete(user)"
+                    [disabled]="deleting() === user.id">
+              @if (deleting() === user.id) {
+                <span class="spinner spinner--primary" style="width:14px;height:14px"></span>
+              } @else {
+                <svg viewBox="0 0 20 20" fill="currentColor" width="14" height="14">
+                  <path fill-rule="evenodd" d="M9 2a1 1 0 00-.894.553L7.382 4H4a1 1 0 000 2v10a2 2 0 002 2h8a2 2 0 002-2V6a1 1 0 100-2h-3.382l-.724-1.447A1 1 0 0011 2H9zM7 8a1 1 0 012 0v6a1 1 0 11-2 0V8zm5-1a1 1 0 00-1 1v6a1 1 0 102 0V8a1 1 0 00-1-1z" clip-rule="evenodd"/>
+                </svg>
+              }
+              Remove
+            </button>
+          </div>
+        </div>
+      }
+    </div>
+  }
+
+</div>
