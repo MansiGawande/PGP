@@ -1,4 +1,198 @@
-export type ProposalStatus = 'Draft' | 'Pending' | 'InReview' | 'Approved' | 'Rejected';
+export type ProposalStatus = 'Draft' | 'Pending' | 'InReview' | 'Approved' | 'Rejected' | 'Generated';
+
+export interface AiAnalysis {
+  keyRequirements: string[];
+  technicalRequirements: string[];
+  projectScope: string;
+  potentialRisks: string[];
+  recommendedTechnologies: string[];
+  complexityLevel: string;
+  estimatedTimeline: string;
+  summary: string;
+}
+
+export interface ProposalDocument {
+  id: number;
+  proposalRequestId: number;
+  fileName: string;
+  fileType: string;
+  fileUrl: string;
+  extractedText?: string;
+  analysisStatus: string;
+  aiAnalysis?: AiAnalysis;
+  uploadedById: string;
+  uploadedAt: string;
+}
+
+// ── Proposal Generation (Requirement Analysis) ────────────────────────────────
+
+export interface ModuleItem      { name: string; description: string; }
+export interface IntegrationItem { system: string; type: string; description: string; }
+export interface RiskItem        { title: string; impact: string; mitigation: string; }
+export interface TeamMember      { role: string; count: number; allocation: string; }
+export interface PhaseItem       { phase: string; weeks: number; }
+
+export interface TechStack {
+  frontend: string[];
+  backend:  string[];
+  database: string[];
+  cloud:    string[];
+  devOps:   string[];
+}
+
+export interface EffortEstimate {
+  totalWeeks: number;
+  phases:     PhaseItem[];
+}
+
+export interface RequirementAnalysis {
+  projectComplexity:       string;
+  complexityJustification: string;
+  executiveSummary:        string;
+  requiredModules:         ModuleItem[];
+  integrations:            IntegrationItem[];
+  technologyStack:         TechStack;
+  risks:                   RiskItem[];
+  teamStructure:           TeamMember[];
+  estimatedEffort:         EffortEstimate;
+  keyAssumptions:          string[];
+  proposalReadinessScore:  number;
+}
+
+export interface GenerationResult {
+  id:                number;
+  proposalRequestId: number;
+  status:            string;       // Processing | Completed | Failed
+  errorMessage?:     string;
+  triggeredByUserId: string;
+  triggeredAt:       string;
+  completedAt?:      string;
+  analysis?:         RequirementAnalysis;
+  analysisJson?:     string;
+}
+
+// ── Pricing Engine types ──────────────────────────────────────────────────────
+
+export interface RoleLineItem {
+  role:           string;
+  count:          number;
+  allocation:     string;
+  hoursEach:      number;
+  totalHours:     number;
+  hourlyRate:     number;   // USD
+  totalCost:      number;   // USD
+  hourlyRateInr:  number;   // INR
+  totalCostInr:   number;   // INR
+}
+
+export interface EngagementModel {
+  name:              string;
+  description:       string;
+  totalCost:         number;    // USD
+  totalCostInr:      number;    // INR
+  monthlyAmount?:    number;    // USD
+  monthlyAmountInr?: number;    // INR
+  lineItems:         RoleLineItem[];
+}
+
+export interface PricingResult {
+  baseTotal:        number;   // USD
+  baseTotalInr:     number;   // INR
+  usdToInrRate:     number;
+  lineItems:        RoleLineItem[];
+  engagementModels: EngagementModel[];
+}
+
+// ── Timeline Engine types ─────────────────────────────────────────────────────
+
+export interface TimelinePhase {
+  phase:     string;
+  weekStart: number;
+  weekEnd:   number;
+  duration:  number;
+  description: string;
+}
+
+export interface TimelineResult {
+  totalWeeks: number;
+  minWeeks:   number;
+  maxWeeks:   number;
+  rationale:  string;
+  phases:     TimelinePhase[];
+}
+
+// ── Final Proposal Document ───────────────────────────────────────────────────
+
+export interface DeliverableItem { name: string; description: string; }
+export interface ConfidenceFlag  { section: string; reason: string; }
+
+export interface FinalProposalDocument {
+  versionNumber:       number;
+  generatedAt:         string;
+  regeneratedSection?: string;
+  // Narrative (SK)
+  executiveSummary:  string;
+  problemStatement:  string;
+  proposedSolution:  string;
+  scopeOfWork:       string[];
+  outOfScope:        string[];
+  deliverables:      DeliverableItem[];
+  assumptions:       string[];
+  terms:             string;
+  // Structured (engines)
+  timeline?:         TimelineResult;
+  teamComposition:   { role: string; count: number; allocation: string; }[];
+  costEstimate?:     PricingResult;
+  // Confidence (FR-12)
+  overallConfidenceScore:  number;
+  confidencePerSection:    Record<string, number>;
+  lowConfidenceFlags:      ConfidenceFlag[];
+  /** Section names manually edited by Admin / Solution Architect (FR-19). */
+  manuallyEditedSections?: string[];
+}
+
+export interface UpdateSectionPayload {
+  section: string;
+  text?: string;
+  items?: string[];
+  deliverables?: DeliverableItem[];
+}
+
+export interface ProposalVersion {
+  id:                number;
+  proposalRequestId: number;
+  versionNumber:     number;
+  status:            string;
+  regeneratedSection?: string;
+  confidenceScore:   number;
+  generatedByUserId: string;
+  generatedAt:       string;
+  proposal?:         FinalProposalDocument;
+  proposalJson?:     string;
+}
+
+export interface RateCardEntry {
+  id:         number;
+  roleName:   string;
+  hourlyRate: number;
+}
+
+export interface TimelineRuleEntry {
+  id:          number;
+  projectType: string;
+  minWeeks:    number;
+  maxWeeks:    number;
+}
+
+/** Returns the parsing library name for a given file type extension. */
+export function libraryForFileType(fileType: string): string {
+  switch (fileType.toUpperCase()) {
+    case 'PDF':  return 'PdfPig';
+    case 'DOCX': return 'OpenXML SDK';
+    case 'TXT':  return '.NET StreamReader';
+    default:     return '—';
+  }
+}
 
 export interface CreateProposalRequest {
   isDraft: boolean;
@@ -8,11 +202,11 @@ export interface CreateProposalRequest {
   clientEmail?: string;
   projectType?: string;
   industry?: string;
-  budgetRange?: number;
+  budgetRange?: string;
   timelineExpectation?: string;
   keyDeliverables?: string;
   techPreferences?: string;
-  projectDescription?: string;
+  projectDescription: string;
   additionalNotes?: string;
   industryVertical?: string;
   serviceLine?: string;
@@ -31,7 +225,7 @@ export interface ProposalResponse {
   timelineExpectation?: string;
   keyDeliverables?: string;
   techPreferences?: string;
-  projectDescription?: string;
+  projectDescription: string;
   additionalNotes?: string;
   industryVertical?: string;
   serviceLine?: string;
@@ -42,11 +236,26 @@ export interface ProposalResponse {
   createdByFullName: string;
   createdByUserId: string;
   documentCount: number;
+  inApprovalWorkflow?: boolean;
 }
 
 export const PROJECT_TYPES = [
-  'Fixed-Price', 'Time & Material', 'Retainer',
-  'POC / Prototype', 'Managed Services', 'Staff Augmentation', 'Other'
+ 'Web Application',
+  'Mobile Application',
+  'E-Commerce Platform',
+  'CRM System',
+  'ERP Solution',
+  'AI/ML Solution',
+  'Cloud Migration',
+  'Data Analytics Platform',
+  'API Integration',
+  'Custom Software',
+  'POC / Prototype',
+  'Managed Services',
+  'Staff Augmentation',
+  'SaaS Platform',
+  'MVP (Initial startup product)',
+  'Other'
 ];
 
 export const INDUSTRIES = [
@@ -60,7 +269,7 @@ export const TIMELINES = [
 ];
 
 export const INDUSTRY_VERTICALS = [
-  'Enterprise', 'SMB', 'Startup', 'Government', 'Non-Profit'
+ 'B2B', 'B2C',  'Enterprise', 'SMB', 'Startup', 'Government', 'Non-Profit'
 ];
 
 export const SERVICE_LINES = [

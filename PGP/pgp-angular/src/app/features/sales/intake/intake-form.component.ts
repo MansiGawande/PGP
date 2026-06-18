@@ -5,7 +5,8 @@ import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { ProposalService } from '../../../core/services/proposal.service';
 import {
   PROJECT_TYPES, INDUSTRIES, TIMELINES,
-  INDUSTRY_VERTICALS, SERVICE_LINES, GEOGRAPHIES
+  INDUSTRY_VERTICALS, SERVICE_LINES, GEOGRAPHIES,
+  ProposalDocument
 } from '../../../core/models/proposal.model';
 
 @Component({
@@ -29,7 +30,9 @@ export class IntakeFormComponent implements OnInit {
   success   = signal('');
   error     = signal('');
   draftId   = signal<number | null>(null);
+  resumingDraft = signal(false);
 
+  savedDocuments = signal<ProposalDocument[]>([]);
   pendingFiles: File[] = [];
   uploadingDocs = signal(false);
 
@@ -49,32 +52,50 @@ export class IntakeFormComponent implements OnInit {
     if (id) {
       this.draftId.set(+id);
       this.loadDraft(+id);
+    } else {
+      this.tryLoadExistingDraft();
     }
+  }
+
+  /** When opening Create Intake without an id, resume the user's latest draft if one exists. */
+  private tryLoadExistingDraft(): void {
+    this.proposalSvc.getMyDraft().subscribe({
+      next: draft => {
+        this.draftId.set(draft.id);
+        this.resumingDraft.set(true);
+        this.loadDraft(draft.id);
+      },
+      error: () => { /* no draft — show empty form */ }
+    });
   }
 
   private buildForm(): void {
     this.form = this.fb.group({
-      projectTitle:       ['', [Validators.required, Validators.maxLength(300)]],
-      clientCompanyName:  ['', Validators.maxLength(200)],
-      clientContactName:  ['', Validators.maxLength(200)],
-      clientEmail:        ['', [Validators.email, Validators.maxLength(256)]],
-      projectType:        [''],
-      industry:           [''],
-      budgetRange:        [null, Validators.min(0.01)],
-      timelineExpectation:[''],
-      keyDeliverables:    [''],
-      techPreferences:    ['', Validators.maxLength(300)],
-      projectDescription: ['', Validators.minLength(100)],
-      additionalNotes:    [''],
-      industryVertical:   [''],
-      serviceLine:        [''],
-      geography:          ['']
+      projectTitle:        ['', [Validators.required, Validators.maxLength(300)]],
+      clientCompanyName:   ['', [Validators.required, Validators.maxLength(200)]],
+      clientContactName:   ['', [Validators.required, Validators.maxLength(200)]],
+      clientEmail:         ['', [Validators.required, Validators.email, Validators.maxLength(256)]],
+      projectType:         ['', Validators.required],
+      industry:            ['', Validators.required],
+      budgetRange:         [null, [Validators.required, Validators.min(0.01)]],
+      timelineExpectation: ['', Validators.required],
+      keyDeliverables:     ['', Validators.required],
+      techPreferences:     ['', Validators.maxLength(300)],
+      projectDescription:  ['', [Validators.required, Validators.minLength(100)]],
+      additionalNotes:     [''],
+      industryVertical:    [''],
+      serviceLine:         [''],
+      geography:           ['']
     });
   }
 
   private loadDraft(id: number): void {
     this.proposalSvc.getById(id).subscribe({
       next: p => {
+        if (!p.isDraft) {
+          this.error.set('This proposal has already been submitted.');
+          return;
+        }
         this.form.patchValue({
           projectTitle:        p.projectTitle,
           clientCompanyName:   p.clientCompanyName,
@@ -91,6 +112,10 @@ export class IntakeFormComponent implements OnInit {
           industryVertical:    p.industryVertical,
           serviceLine:         p.serviceLine,
           geography:           p.geography
+        });
+        this.proposalSvc.getDocuments(id).subscribe({
+          next: docs => this.savedDocuments.set(docs),
+          error: () => this.savedDocuments.set([])
         });
       },
       error: () => this.error.set('Could not load draft.')
@@ -198,8 +223,24 @@ export class IntakeFormComponent implements OnInit {
 
     uploads.forEach(obs => {
       obs.subscribe({
-        next: () => { if (++completed === uploads.length) { this.pendingFiles = []; this.uploadingDocs.set(false); this.onSaved(isDraft); } },
-        error: () => { if (++completed === uploads.length) { this.uploadingDocs.set(false); this.onSaved(isDraft); } }
+        next: () => {
+          if (++completed === uploads.length) {
+            this.pendingFiles = [];
+            this.uploadingDocs.set(false);
+            if (this.draftId()) {
+              this.proposalSvc.getDocuments(this.draftId()!).subscribe({
+                next: docs => this.savedDocuments.set(docs)
+              });
+            }
+            this.onSaved(isDraft);
+          }
+        },
+        error: () => {
+          if (++completed === uploads.length) {
+            this.uploadingDocs.set(false);
+            this.onSaved(isDraft);
+          }
+        }
       });
     });
   }
@@ -207,7 +248,12 @@ export class IntakeFormComponent implements OnInit {
   private onSaved(isDraft: boolean): void {
     this.loading.set(false);
     this.saving.set(false);
-    this.success.set(isDraft ? 'Draft saved successfully.' : 'Proposal submitted for review!');
+    if (isDraft) {
+      this.success.set('Draft saved. You can continue editing or return later.');
+      this.resumingDraft.set(true);
+      return;
+    }
+    this.success.set('Proposal submitted for review!');
     setTimeout(() => this.router.navigate(['/sales/proposals']), 1500);
   }
 }

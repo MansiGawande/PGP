@@ -1,0 +1,94 @@
+<div class="proposal-preview">
+  @if (versionNumber) {
+    <div class="proposal-preview__meta">Version {{ versionNumber }}</div>
+  }
+
+  <section class="preview-section">
+    <h4>Executive Summary</h4>
+    <p>{{ doc.executiveSummary || '—' }}</p>
+  </section>
+
+  <section class="preview-section">
+    <h4>Problem Statement</h4>
+    <p>{{ doc.problemStatement || '—' }}</p>
+  </section>
+
+  <section class="preview-section">
+    <h4>Proposed Solution</h4>
+    <p>{{ doc.proposedSolution || '—' }}</p>
+  </section>
+
+  <section class="preview-section">
+    <h4>Scope of Work</h4>
+    <ul>
+      @for (item of doc.scopeOfWork; track item) { <li>{{ item }}</li> }
+      @empty { <li class="muted">Not defined.</li> }
+    </ul>
+  </section>
+
+  <section class="preview-section">
+    <h4>Deliverables</h4>
+    <ul>
+      @for (d of doc.deliverables; track d.name) {
+        <li><strong>{{ d.name }}</strong> — {{ d.description }}</li>
+      }
+      @empty { <li class="muted">Not defined.</li> }
+    </ul>
+  </section>
+
+  @if (doc.timeline) {
+    <section class="preview-section">
+      <h4>Project Timeline</h4>
+      <p class="muted">{{ doc.timeline.totalWeeks }} weeks total</p>
+      <ul>
+        @for (p of doc.timeline.phases; track p.phase) {
+          <li>{{ p.phase }} — weeks {{ p.weekStart }}–{{ p.weekEnd }} ({{ p.duration }} wks)</li>
+        }
+      </ul>
+    </section>
+  }
+
+  @if (doc.teamComposition?.length) {
+    <section class="preview-section">
+      <h4>Team Composition</h4>
+      <ul>
+        @for (m of doc.teamComposition; track m.role) {
+          <li>{{ m.role }} × {{ m.count }} ({{ m.allocation }})</li>
+        }
+      </ul>
+    </section>
+  }
+
+  @if (doc.costEstimate) {
+    <section class="preview-section">
+      <h4>Cost Estimate</h4>
+      <p><strong>Base total:</strong> {{ formatCurrency(doc.costEstimate.baseTotal) }}</p>
+      @if (doc.costEstimate.engagementModels?.length) {
+        <ul>
+          @for (m of doc.costEstimate.engagementModels; track m.name) {
+            <li>{{ m.name }} — {{ formatCurrency(m.totalCost) }}</li>
+          }
+        </ul>
+      }
+    </section>
+  }
+
+  <section class="preview-section">
+    <h4>Assumptions & Exclusions</h4>
+    <p class="sub-label">Assumptions</p>
+    <ul>
+      @for (a of doc.assumptions; track a) { <li>{{ a }}</li> }
+      @empty { <li class="muted">None listed.</li> }
+    </ul>
+    <p class="sub-label">Out of Scope</p>
+    <ul>
+      @for (o of doc.outOfScope; track o) { <li>{{ o }}</li> }
+      @empty { <li class="muted">None listed.</li> }
+    </ul>
+  </section>
+
+  <section class="preview-section">
+    <h4>Terms & Conditions</h4>
+    <p>{{ doc.terms || '—' }}</p>
+  </section>
+</div>

@@ -52,8 +52,12 @@
               @for (role of roles; track role.value) {
                 <label class="role-option" [class.role-option--active]="f['role'].value === role.value"
                        [class.role-option--sales]="role.color === 'sales'"
-                       [class.role-option--architect]="role.color === 'architect'">
-                  <input type="radio" formControlName="role" [value]="role.value" />
+                       [class.role-option--architect]="role.color === 'architect'"
+                       [class.role-option--financer]="role.color === 'financer'"
+                       [class.role-option--delivery]="role.color === 'delivery'"
+                       (click)="selectRole(role.value)">
+
+                  <input type="radio" formControlName="role" [value]="role.value" [attr.id]="'role-' + role.value" tabindex="-1" />
                   <div class="role-option__indicator">
                     <div class="role-option__radio-ring">
                       <div class="role-option__radio-dot"></div>
@@ -63,8 +67,13 @@
                     <div class="role-option__header">
                       <span class="role-option__label">{{ role.label }}</span>
                       <span class="badge" [class.badge--sales]="role.color === 'sales'"
-                            [class.badge--architect]="role.color === 'architect'">
-                        {{ role.color === 'sales' ? 'Sales' : 'Technical' }}
+                            [class.badge--architect]="role.color === 'architect'"
+                            [class.badge--financer]="role.color === 'financer'"
+                            [class.badge--delivery]="role.color === 'delivery'">
+                        {{ role.color === 'sales' ? 'Sales'
+                          : role.color === 'architect' ? 'Technical'
+                          : role.color === 'financer' ? 'Finance'
+                          : 'Delivery' }}
                       </span>
                     </div>
                     <p class="role-option__desc">{{ role.description }}</p>

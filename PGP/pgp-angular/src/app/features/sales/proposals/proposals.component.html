@@ -2,12 +2,16 @@
 
   <div class="page-header">
     <div>
-      <h2 class="page-header__title">{{ isSalesRep ? 'My Proposals' : 'All Proposals' }}</h2>
-      <p class="page-header__subtitle">{{ isSalesRep ? 'Track your submitted intake forms.' : 'Review all submitted proposals.' }}</p>
+      <h2 class="page-header__title">{{ pageTitle }}</h2>
+      <p class="page-header__subtitle">
+        {{ isSalesRep ? 'Track your submitted intake forms and AI-generated proposals.' : 'Review and manage submitted proposals.' }}
+      </p>
     </div>
     @if (isSalesRep) {
       <a routerLink="/sales/intake" class="btn btn-primary">
-        <svg viewBox="0 0 20 20" fill="currentColor" width="16" height="16"><path fill-rule="evenodd" d="M10 3a1 1 0 011 1v5h5a1 1 0 110 2h-5v5a1 1 0 11-2 0v-5H4a1 1 0 110-2h5V4a1 1 0 011-1z" clip-rule="evenodd"/></svg>
+        <svg viewBox="0 0 20 20" fill="currentColor" width="16" height="16">
+          <path fill-rule="evenodd" d="M10 3a1 1 0 011 1v5h5a1 1 0 110 2h-5v5a1 1 0 11-2 0v-5H4a1 1 0 110-2h5V4a1 1 0 011-1z" clip-rule="evenodd"/>
+        </svg>
         New Intake
       </a>
     }
@@ -15,15 +19,15 @@
 
   @if (error()) { <div class="alert alert--error">{{ error() }}</div> }
 
-  <!-- Filter tabs -->
+  <!-- Status filter tabs -->
   <div class="filter-tabs">
-    <button class="filter-tab" [class.active]="filter() === 'all'" (click)="setFilter('all')">
+    <button class="filter-tab" [class.active]="filter() === 'all'"      (click)="setFilter('all')">
       All <span class="filter-tab__count">{{ proposals().length }}</span>
     </button>
-    <button class="filter-tab" [class.active]="filter() === 'Draft'" (click)="setFilter('Draft')">
+    <button class="filter-tab" [class.active]="filter() === 'Draft'"    (click)="setFilter('Draft')">
       Drafts <span class="filter-tab__count">{{ countByStatus('Draft') }}</span>
     </button>
-    <button class="filter-tab" [class.active]="filter() === 'Pending'" (click)="setFilter('Pending')">
+    <button class="filter-tab" [class.active]="filter() === 'Pending'"  (click)="setFilter('Pending')">
       Pending <span class="filter-tab__count filter-tab__count--pending">{{ countByStatus('Pending') }}</span>
     </button>
     <button class="filter-tab" [class.active]="filter() === 'InReview'" (click)="setFilter('InReview')">
@@ -32,69 +36,161 @@
   </div>
 
   @if (loading()) {
-    <div class="loading-state"><div class="spinner spinner--primary"></div> Loading proposals...</div>
-  } @else if (filtered.length === 0) {
+    <div class="loading-state"><div class="spinner spinner--primary"></div> Loading proposals…</div>
+  } @else if (proposals().length === 0) {
     <div class="empty-state card">
       <div class="card__body">
         <svg viewBox="0 0 20 20" fill="currentColor" width="48" height="48">
           <path fill-rule="evenodd" d="M4 4a2 2 0 012-2h4.586A2 2 0 0112 2.586L15.414 6A2 2 0 0116 7.414V16a2 2 0 01-2 2H6a2 2 0 01-2-2V4zm2 6a1 1 0 011-1h6a1 1 0 110 2H7a1 1 0 01-1-1zm1 3a1 1 0 100 2h6a1 1 0 100-2H7z" clip-rule="evenodd"/>
         </svg>
         <h3>No proposals yet</h3>
-        <p>{{ isSalesRep ? 'Start by creating your first intake form.' : 'No proposals found for the selected filter.' }}</p>
+        <p>{{ isSalesRep ? 'Start by creating your first intake form.' : 'No proposals have been submitted yet.' }}</p>
         @if (isSalesRep) {
           <a routerLink="/sales/intake" class="btn btn-primary" style="margin-top:12px">Create Intake Form</a>
         }
       </div>
     </div>
-  } @else {
-    <div class="proposals-table card">
-      <table class="table">
-        <thead>
-          <tr>
-            <th>Project</th>
-            <th class="hide-mobile">Client</th>
-            <th>Type</th>
-            <th>Status</th>
-            <th class="hide-mobile">Documents</th>
-            <th class="hide-mobile">Date</th>
-            <th>Action</th>
-          </tr>
-        </thead>
-        <tbody>
-          @for (p of filtered; track p.id) {
+  } @else if (filtered.length === 0) {
+    <div class="empty-state card">
+      <div class="card__body">
+        <h3>No proposals in this status</h3>
+        <p>Try another filter tab.</p>
+      </div>
+    </div>
+  } @else if (renderTable()) {
+    <div class="card dt-card">
+      <div class="table-responsive">
+        <table #proposalsTable
+               class="table table-striped table-hover w-100"
+               [attr.data-tab]="filter()"
+               [attr.data-instance]="tableInstanceKey()">
+          <thead>
             <tr>
-              <td>
-                <div class="proposal-title">{{ p.projectTitle }}</div>
-                @if (p.industryVertical || p.serviceLine) {
-                  <div class="proposal-tags">
-                    @if (p.industryVertical) { <span class="tag">{{ p.industryVertical }}</span> }
-                    @if (p.serviceLine)      { <span class="tag">{{ p.serviceLine }}</span> }
-                    @if (p.geography)        { <span class="tag tag--geo">{{ p.geography }}</span> }
-                  </div>
-                }
-              </td>
-              <td class="hide-mobile">
-                <div class="text-sm">{{ p.clientCompanyName || '—' }}</div>
-                <div class="text-xs muted">{{ p.clientContactName }}</div>
-              </td>
-              <td><span class="text-sm">{{ p.projectType || '—' }}</span></td>
-              <td><span class="status-badge" [class]="'status-badge--' + p.status.toLowerCase()">{{ p.status }}</span></td>
-              <td class="hide-mobile">
-                <span class="doc-count" [class.doc-count--has]="p.documentCount > 0">{{ p.documentCount }}</span>
-              </td>
-              <td class="hide-mobile text-xs muted">{{ p.createdAt | date:'mediumDate' }}</td>
-              <td>
-                @if (p.isDraft && isSalesRep) {
-                  <a [routerLink]="['/sales/intake', p.id]" class="btn btn-secondary btn-sm">Edit</a>
-                } @else {
-                  <a [routerLink]="['/sales/proposals', p.id]" class="btn btn-ghost btn-sm">View</a>
-                }
-              </td>
+              <th>Project</th>
+              <th class="hide-mobile">Client</th>
+              <th>Type</th>
+              <th>Status</th>
+              <th class="hide-mobile">Docs</th>
+              <th class="hide-mobile">Date</th>
+              <th>Action</th>
             </tr>
-          }
-        </tbody>
-      </table>
+            <tr class="dt-column-search">
+              <th><input type="text" class="form-control form-control-sm" placeholder="Search project…" data-dt-col="0" /></th>
+              <th class="hide-mobile"><input type="text" class="form-control form-control-sm" placeholder="Search client…" data-dt-col="1" /></th>
+              <th><input type="text" class="form-control form-control-sm" placeholder="Search type…" data-dt-col="2" /></th>
+              <th><input type="text" class="form-control form-control-sm" placeholder="Search status…" data-dt-col="3" /></th>
+              <th class="hide-mobile"><input type="text" class="form-control form-control-sm" placeholder="Search docs…" data-dt-col="4" /></th>
+              <th class="hide-mobile"><input type="text" class="form-control form-control-sm" placeholder="Search date…" data-dt-col="5" /></th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (p of filtered; track p.id) {
+              <tr>
+                <td>
+                  <div class="proposal-title">{{ p.projectTitle }}</div>
+                  @if (p.industryVertical || p.serviceLine || p.geography) {
+                    <div class="proposal-tags">
+                      @if (p.industryVertical) { <span class="tag">{{ p.industryVertical }}</span> }
+                      @if (p.serviceLine)      { <span class="tag">{{ p.serviceLine }}</span> }
+                      @if (p.geography)        { <span class="tag tag--geo">{{ p.geography }}</span> }
+                    </div>
+                  }
+                </td>
+                <td class="hide-mobile">
+                  <div class="text-sm">{{ p.clientCompanyName || '—' }}</div>
+                  <div class="text-xs muted">{{ p.clientContactName }}</div>
+                </td>
+                <td><span class="text-sm">{{ p.projectType || '—' }}</span></td>
+                <td>
+                  <span class="status-badge" [class]="'status-badge--' + p.status.toLowerCase()">{{ p.status }}</span>
+                </td>
+                <td class="hide-mobile">
+                  <span class="doc-count" [class.doc-count--has]="p.documentCount > 0">{{ p.documentCount }}</span>
+                </td>
+                <td class="hide-mobile text-xs muted" [attr.data-order]="p.createdAt">{{ p.createdAt | date:'mediumDate' }}</td>
+                <td>
+                  <div class="btn btn-group">
+                    @if (p.isDraft && isSalesRep) {
+                      <a [routerLink]="['/sales/intake', p.id]" class="btn btn-secondary btn-sm">Edit</a>
+                    } @else {
+                      <a [routerLink]="['/sales/proposals', p.id]" class="btn btn-ghost btn-sm">View</a>
+                    }
+                    @if (!p.isDraft) {
+                      <a [routerLink]="['/sales/proposals', p.id]" class="btn btn-ai btn-sm" title="Generate / review proposal">
+                        <svg viewBox="0 0 20 20" fill="currentColor" width="13" height="13">
+                          <path fill-rule="evenodd" d="M11.3 1.046A1 1 0 0112 2v5h4a1 1 0 01.82 1.573l-7 10A1 1 0 018 18v-5H4a1 1 0 01-.82-1.573l7-10a1 1 0 011.12-.38z" clip-rule="evenodd"/>
+                        </svg>
+                        Generate
+                      </a>
+                    } @else {
+                      <button type="button" class="btn btn-ai btn-sm" disabled title="Submit draft before generating">Generate</button>
+                    }
+                    @if (canSend(p)) {
+                      <button type="button" class="btn btn-secondary btn-sm"
+                              (click)="openSendModal(p); $event.stopPropagation()">Send</button>
+                    } @else if (canSendProposal && !p.isDraft && isInWorkflow(p)) {
+                      <button type="button" class="btn btn-ghost btn-sm" disabled
+                              title="Already in approval workflow">In Review</button>
+                    }
+                  </div>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
     </div>
   }
 
 </div>
+
+@if (sendModalOpen()) {
+  <div class="send-modal-backdrop" (click)="closeSendModal()"></div>
+  <div class="send-modal" role="dialog" aria-modal="true" aria-labelledby="send-modal-title"
+       (click)="$event.stopPropagation()">
+    <div class="send-modal__header">
+      <h3 id="send-modal-title">Send Proposal for Approval</h3>
+      <button type="button" class="send-modal__close" (click)="closeSendModal()" aria-label="Close">&times;</button>
+    </div>
+    <div class="send-modal__body">
+      @if (sendTarget(); as target) {
+        <p class="send-modal__subtitle">Send <strong>{{ target.projectTitle }}</strong> to an approval workflow.</p>
+      }
+      @if (sendError()) {
+        <div class="alert alert--error">{{ sendError() }}</div>
+      }
+      <div class="form-group">
+        <label for="workflow-select">Workflow <span class="required">*</span></label>
+        <select id="workflow-select" class="form-control"
+                [ngModel]="selectedWorkflowId()"
+                (ngModelChange)="selectedWorkflowId.set($event)"
+                [disabled]="workflowsLoading() || sending()">
+          <option value="">{{ workflowsLoading() ? 'Loading workflows…' : 'Select workflow…' }}</option>
+          @for (w of workflows(); track w.id) {
+            <option [value]="w.id">{{ w.name }} ({{ w.stageCount }} stage{{ w.stageCount === 1 ? '' : 's' }})</option>
+          }
+        </select>
+        @if (!workflowsLoading() && workflows().length === 0) {
+          <span class="form-hint form-hint--warn">No active workflows. Create one in Admin → Workflows.</span>
+        }
+      </div>
+      <div class="form-group">
+        <label for="send-comment">Comment <span class="optional">(optional)</span></label>
+        <textarea id="send-comment" class="form-control" rows="3"
+                  [ngModel]="sendComment()"
+                  (ngModelChange)="sendComment.set($event)"
+                  [disabled]="sending()"
+                  placeholder="Add instructions for the approver…"></textarea>
+      </div>
+    </div>
+    <div class="send-modal__footer">
+      <button type="button" class="btn btn-ghost" (click)="closeSendModal()" [disabled]="sending()">Cancel</button>
+      <button type="button" class="btn btn-primary" (click)="confirmSend()"
+              [disabled]="sending() || !selectedWorkflowId() || workflows().length === 0">
+        @if (sending()) { <span class="spinner spinner--white spinner--sm"></span> Sending… }
+        @else { Send Proposal }
+      </button>
+    </div>
+  </div>
+}

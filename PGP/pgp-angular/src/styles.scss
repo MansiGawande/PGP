@@ -291,6 +291,16 @@ a {
     background: #dbeafe;
     color: var(--color-primary);
   }
+
+  &--financer {
+    background: #fef3c7;
+    color: #b45309;
+  }
+
+  &--delivery {
+    background: #fce7f3;
+    color: #9d174d;
+  }
 }
 
 /* ── Page Layout ──────────────────────────────────────────── */
@@ -330,6 +340,7 @@ a {
 
   &--success { background: #ecfdf5; color: #065f46; border: 1px solid #a7f3d0; }
   &--error   { background: #fef2f2; color: #991b1b; border: 1px solid #fecaca; }
+  &--warning { background: #fffbeb; color: #92400e; border: 1px solid #fde68a; }
   &--info    { background: #eff6ff; color: #1e40af; border: 1px solid #bfdbfe; }
 }
 
@@ -384,6 +395,85 @@ a {
 
 @keyframes spin {
   to { transform: rotate(360deg); }
+}
+
+/* ── DataTables (datatables.net-bs5) ─────────────────────── */
+.dt-card {
+  padding: 0;
+  overflow: hidden;
+
+  .table-responsive { padding: 0; }
+}
+
+table.dataTable {
+  margin-top: 0 !important;
+  margin-bottom: 0 !important;
+  font-size: var(--font-size-sm);
+
+  thead th {
+    background: var(--color-surface-alt);
+    color: var(--color-text);
+    font-weight: var(--font-weight-semi);
+    border-bottom: 1px solid var(--color-border) !important;
+    white-space: nowrap;
+  }
+
+  thead tr.dt-column-search th,
+  tfoot tr.dt-column-search th {
+    background: var(--color-surface);
+    padding: 8px 10px;
+    border-top: 1px solid var(--color-border);
+
+    input {
+      width: 100%;
+      min-width: 60px;
+      font-size: 12px;
+    }
+  }
+
+  tbody td { vertical-align: middle; }
+}
+
+.dataTables_wrapper {
+  padding: 16px 20px 20px;
+
+  .dataTables_length,
+  .dataTables_filter,
+  .dataTables_info,
+  .dataTables_paginate {
+    font-size: var(--font-size-sm);
+    color: var(--color-text-muted);
+  }
+
+  .dataTables_filter input,
+  .dataTables_length select {
+    border: 1.5px solid var(--color-border);
+    border-radius: var(--radius-sm);
+    padding: 6px 10px;
+    font-size: var(--font-size-sm);
+    outline: none;
+
+    &:focus {
+      border-color: var(--color-border-focus);
+      box-shadow: 0 0 0 3px rgba(59,130,246,.12);
+    }
+  }
+
+  .page-item.active .page-link {
+    background-color: var(--color-primary);
+    border-color: var(--color-primary);
+  }
+}
+
+.user-cell {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+
+  &__name {
+    font-weight: var(--font-weight-medium);
+    white-space: nowrap;
+  }
 }
 
 /* ── Responsive utilities ─────────────────────────────────── */

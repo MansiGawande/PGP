@@ -1,4 +1,8 @@
-export type UserRole = 'SalesRepresentative' | 'SolutionArchitect';
+export type UserRole =
+  | 'SalesRepresentative'
+  | 'SolutionArchitect'
+  | 'Financer'
+  | 'DeliveryManager';
 
 export interface CreateUserRequest {
   fullName: string;

@@ -1,0 +1,69 @@
+<div class="page-content">
+
+  <div class="page-header">
+    <div>
+      <h2 class="page-header__title">My Pending Approvals</h2>
+      <p class="page-header__subtitle">Review proposals assigned to you in active approval workflows.</p>
+    </div>
+  </div>
+
+  @if (error()) { <div class="alert alert--error">{{ error() }}</div> }
+
+  @if (loading()) {
+    <div class="loading-state"><div class="spinner spinner--primary"></div> Loading approvals…</div>
+  } @else if (approvals().length === 0) {
+    <div class="empty-state card">
+      <div class="card__body">
+        <svg viewBox="0 0 20 20" fill="currentColor" width="48" height="48">
+          <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/>
+        </svg>
+        <h3>No pending approvals</h3>
+        <p>You have no proposals waiting for your review right now.</p>
+      </div>
+    </div>
+  } @else if (renderTable()) {
+    <div class="card dt-card">
+      <div class="table-responsive">
+        <table #approvalsTable
+               class="table table-striped table-hover w-100"
+               [attr.data-instance]="tableInstanceKey()">
+          <thead>
+            <tr>
+              <th>Proposal Name</th>
+              <th>Workflow Name</th>
+              <th>Current Stage</th>
+              <th>Started Date</th>
+              <th>Actions</th>
+            </tr>
+            <tr class="dt-column-search">
+              <th><input type="text" class="form-control form-control-sm" placeholder="Search proposal…" data-dt-col="0" /></th>
+              <th><input type="text" class="form-control form-control-sm" placeholder="Search workflow…" data-dt-col="1" /></th>
+              <th><input type="text" class="form-control form-control-sm" placeholder="Search stage…" data-dt-col="2" /></th>
+              <th><input type="text" class="form-control form-control-sm" placeholder="Search date…" data-dt-col="3" /></th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (a of approvals(); track a.approvalActionId) {
+              <tr>
+                <td>
+                  <div class="approval-title">{{ a.proposalName }}</div>
+                  @if (a.comment) {
+                    <div class="approval-comment">{{ a.comment }}</div>
+                  }
+                </td>
+                <td>{{ a.workflowName }}</td>
+                <td><span class="stage-badge">{{ a.currentStage }}</span></td>
+                <td class="text-sm muted" [attr.data-order]="a.startedDate">{{ a.startedDate | date:'medium' }}</td>
+                <td>
+                  <a [routerLink]="['/sales/approvals/review', a.approvalActionId]" class="btn btn-primary btn-sm">Review</a>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+  }
+
+</div>

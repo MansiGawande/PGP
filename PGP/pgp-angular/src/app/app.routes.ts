@@ -1,5 +1,6 @@
 import { Routes } from '@angular/router';
 import { authGuard, adminGuard, salesGuard } from './core/guards/auth.guard';
+import { AppShellComponent } from './shared/layout/app-shell.component';
 
 export const routes: Routes = [
   { path: '', redirectTo: 'login', pathMatch: 'full' },
@@ -11,6 +12,7 @@ export const routes: Routes = [
   // ── Admin routes ────────────────────────────────────────────
   {
     path: 'admin',
+    component: AppShellComponent,
     canActivate: [adminGuard],
     children: [
       { path: '', redirectTo: 'dashboard', pathMatch: 'full' },
@@ -25,6 +27,22 @@ export const routes: Routes = [
       {
         path: 'users/create',
         loadComponent: () => import('./features/admin/create-user/create-user.component').then(m => m.CreateUserComponent)
+      },
+      {
+        path: 'profile',
+        loadComponent: () => import('./features/profile/profile.component').then(m => m.ProfileComponent)
+      },
+      {
+        path: 'workflows',
+        loadComponent: () => import('./features/admin/workflow-list/workflow-list.component').then(m => m.WorkflowListComponent)
+      },
+      {
+        path: 'workflows/create',
+        loadComponent: () => import('./features/admin/create-workflow/create-workflow.component').then(m => m.CreateWorkflowComponent)
+      },
+      {
+        path: 'workflows/edit/:id',
+        loadComponent: () => import('./features/admin/create-workflow/create-workflow.component').then(m => m.CreateWorkflowComponent)
       }
     ]
   },
@@ -32,12 +50,21 @@ export const routes: Routes = [
   // ── Sales / Architect routes ─────────────────────────────────
   {
     path: 'sales',
+    component: AppShellComponent,
     canActivate: [authGuard],
     children: [
       { path: '', redirectTo: 'proposals', pathMatch: 'full' },
       {
         path: 'proposals',
         loadComponent: () => import('./features/sales/proposals/proposals.component').then(m => m.ProposalsComponent)
+      },
+      {
+        path: 'approvals',
+        loadComponent: () => import('./features/sales/pending-approvals/pending-approvals.component').then(m => m.PendingApprovalsComponent)
+      },
+      {
+        path: 'approvals/review/:actionId',
+        loadComponent: () => import('./features/sales/approval-review/approval-review.component').then(m => m.ApprovalReviewComponent)
       },
       {
         path: 'intake',
@@ -51,7 +78,11 @@ export const routes: Routes = [
       },
       {
         path: 'proposals/:id',
-        loadComponent: () => import('./features/sales/proposals/proposals.component').then(m => m.ProposalsComponent)
+        loadComponent: () => import('./features/sales/proposal-detail/proposal-detail.component').then(m => m.ProposalDetailComponent)
+      },
+      {
+        path: 'profile',
+        loadComponent: () => import('./features/profile/profile.component').then(m => m.ProfileComponent)
       }
     ]
   },

@@ -30,7 +30,17 @@
   background: var(--color-surface-alt);
   position: relative;
 
-  input[type="radio"] { display: none; }
+  input[type="radio"] {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
 
   &:hover { border-color: #cbd5e1; background: var(--color-surface); }
 
@@ -47,6 +57,18 @@
       border-color: var(--color-architect);
       background: #f0f9ff;
       box-shadow: 0 0 0 3px rgba(8,145,178,.1);
+    }
+
+    &.role-option--financer {
+      border-color: #b45309;
+      background: #fffbeb;
+      box-shadow: 0 0 0 3px rgba(180,83,9,.1);
+    }
+
+    &.role-option--delivery {
+      border-color: #9d174d;
+      background: #fdf2f8;
+      box-shadow: 0 0 0 3px rgba(157,23,77,.1);
     }
   }
 
@@ -75,6 +97,15 @@
   &--active.role-option--sales &__radio-dot  { background: var(--color-sales); }
   &--active.role-option--architect &__radio-ring { border-color: var(--color-architect); }
   &--active.role-option--architect &__radio-dot  { background: var(--color-architect); }
+  &--active.role-option--financer &__radio-ring { border-color: #b45309; }
+  &--active.role-option--financer &__radio-dot  { background: #b45309; }
+  &--active.role-option--delivery &__radio-ring { border-color: #9d174d; }
+  &--active.role-option--delivery &__radio-dot  { background: #9d174d; }
+
+  &__indicator,
+  &__body {
+    position: relative;
+  }
 
   &__body { flex: 1; }
 

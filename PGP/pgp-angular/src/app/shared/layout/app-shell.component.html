@@ -1,0 +1,114 @@
+<div class="shell" [class.shell--sidebar-open]="sidebarOpen()">
+
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <div class="sidebar__brand">
+      <a [routerLink]="homeRoute" class="sidebar__logo">
+        <svg width="32" height="32" viewBox="0 0 40 40" fill="none">
+          <rect width="40" height="40" rx="10" fill="#1e40af"/>
+          <path d="M10 28V14l10-6 10 6v14l-10 6-10-6z" stroke="white" stroke-width="2" stroke-linejoin="round" fill="none"/>
+          <path d="M20 8v24M10 14l10 6 10-6" stroke="white" stroke-width="2" stroke-linejoin="round"/>
+        </svg>
+        <div class="sidebar__brand-text">
+          <span class="sidebar__app-name">PGP</span>
+          <span class="sidebar__app-sub">Proposal Generator</span>
+        </div>
+      </a>
+    </div>
+
+    <nav class="sidebar__nav">
+      <p class="sidebar__section-label">Navigation</p>
+      @for (item of navItems; track item.route) {
+        <a class="sidebar__link"
+           [routerLink]="item.route"
+           routerLinkActive="sidebar__link--active"
+           [routerLinkActiveOptions]="{ exact: item.exact ?? false }">
+          @switch (item.icon) {
+            @case ('dashboard') {
+              <svg viewBox="0 0 20 20" fill="currentColor"><path d="M10.707 2.293a1 1 0 00-1.414 0l-7 7a1 1 0 001.414 1.414L4 10.414V17a1 1 0 001 1h2a1 1 0 001-1v-2a1 1 0 011-1h2a1 1 0 011 1v2a1 1 0 001 1h2a1 1 0 001-1v-6.586l.293.293a1 1 0 001.414-1.414l-7-7z"/></svg>
+            }
+            @case ('users') {
+              <svg viewBox="0 0 20 20" fill="currentColor"><path d="M9 6a3 3 0 11-6 0 3 3 0 016 0zM17 6a3 3 0 11-6 0 3 3 0 016 0zM12.93 17c.046-.327.07-.66.07-1a6.97 6.97 0 00-1.5-4.33A5 5 0 0119 16v1h-6.07zM6 11a5 5 0 015 5v1H1v-1a5 5 0 015-5z"/></svg>
+            }
+            @case ('user-plus') {
+              <svg viewBox="0 0 20 20" fill="currentColor"><path d="M8 9a3 3 0 100-6 3 3 0 000 6zM8 11a6 6 0 016 6H2a6 6 0 016-6zM16 7a1 1 0 10-2 0v1h-1a1 1 0 100 2h1v1a1 1 0 102 0v-1h1a1 1 0 100-2h-1V7z"/></svg>
+            }
+            @case ('proposals') {
+              <svg viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M4 4a2 2 0 012-2h4.586A2 2 0 0112 2.586L15.414 6A2 2 0 0116 7.414V16a2 2 0 01-2 2H6a2 2 0 01-2-2V4zm2 6a1 1 0 011-1h6a1 1 0 110 2H7a1 1 0 01-1-1zm1 3a1 1 0 100 2h6a1 1 0 100-2H7z" clip-rule="evenodd"/></svg>
+            }
+            @case ('plus') {
+              <svg viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M10 3a1 1 0 011 1v5h5a1 1 0 110 2h-5v5a1 1 0 11-2 0v-5H4a1 1 0 110-2h5V4a1 1 0 011-1z" clip-rule="evenodd"/></svg>
+            }
+            @case ('workflow') {
+              <svg viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M6 2a2 2 0 00-2 2v12a2 2 0 002 2h8a2 2 0 002-2V4a2 2 0 00-2-2H6zm1 2a1 1 0 000 2h6a1 1 0 100-2H7zm0 4a1 1 0 000 2h6a1 1 0 100-2H7zm0 4a1 1 0 000 2h4a1 1 0 100-2H7z" clip-rule="evenodd"/></svg>
+            }
+            @case ('profile') {
+              <svg viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M10 9a3 3 0 100-6 3 3 0 000 6zm-7 9a7 7 0 1114 0H3z" clip-rule="evenodd"/></svg>
+            }
+          }
+          {{ item.label }}
+          @if (showApprovalBadge(item)) {
+            <span class="nav-badge">{{ approvalBadgeCount() }}</span>
+          }
+        </a>
+      }
+    </nav>
+
+    <div class="sidebar__footer">
+      <span class="role-badge" [class]="roleBadgeClass">{{ roleLabel }}</span>
+    </div>
+  </aside>
+
+  @if (sidebarOpen()) {
+    <div class="sidebar-backdrop" (click)="toggleSidebar()"></div>
+  }
+
+  <!-- Main -->
+  <div class="shell__main">
+    <header class="topbar">
+      <div class="topbar__left">
+        <button class="topbar__menu-btn" type="button" (click)="toggleSidebar()" aria-label="Toggle menu">
+          <svg viewBox="0 0 20 20" fill="currentColor" width="20" height="20">
+            <path fill-rule="evenodd" d="M3 5a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm0 5a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm0 5a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1z" clip-rule="evenodd"/>
+          </svg>
+        </button>
+        <div>
+          <h1 class="topbar__title">{{ pageTitle() }}</h1>
+          <p class="topbar__subtitle">AI Proposal Draft Generator Platform</p>
+        </div>
+      </div>
+
+      <div class="topbar__right">
+        <a [routerLink]="profileRoute" class="topbar__user" routerLinkActive="topbar__user--active">
+          <div class="avatar-placeholder avatar-placeholder--sm">
+            {{ (auth.currentUser()?.fullName ?? 'U')[0].toUpperCase() }}
+          </div>
+          <div class="topbar__user-text hide-mobile">
+            <span class="topbar__user-name">{{ auth.currentUser()?.fullName }}</span>
+            <span class="topbar__user-role">{{ roleLabel }}</span>
+          </div>
+        </a>
+        <button class="btn btn-ghost btn-sm topbar__logout" type="button" (click)="logout()">
+          <svg viewBox="0 0 20 20" fill="currentColor" width="16" height="16">
+            <path fill-rule="evenodd" d="M3 3a1 1 0 00-1 1v12a1 1 0 102 0V4a1 1 0 00-1-1zm10.293 9.293a1 1 0 001.414 1.414l3-3a1 1 0 000-1.414l-3-3a1 1 0 10-1.414 1.414L14.586 9H7a1 1 0 100 2h7.586l-1.293 1.293z" clip-rule="evenodd"/>
+          </svg>
+          <span class="hide-mobile">Sign out</span>
+        </button>
+      </div>
+    </header>
+
+    @if (notifications.toast(); as n) {
+      <div class="notification-toast" role="alert">
+        <button type="button" class="notification-toast__body" (click)="openNotification(n)">
+          <span class="notification-toast__title">New notification</span>
+          <span class="notification-toast__message">{{ n.message }}</span>
+        </button>
+        <button type="button" class="notification-toast__close" (click)="dismissNotification()" aria-label="Dismiss">×</button>
+      </div>
+    }
+
+    <main class="shell__content">
+      <router-outlet />
+    </main>
+  </div>
+</div>

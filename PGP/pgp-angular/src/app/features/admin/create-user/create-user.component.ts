@@ -26,6 +26,18 @@ export class CreateUserComponent {
       label: 'Solution Architect',
       description: 'Can review proposals and access AI analysis results.',
       color: 'architect'
+    },
+    {
+      value: 'Financer',
+      label: 'Financer',
+      description: 'Reviews cost estimates and pricing in approval workflows.',
+      color: 'financer'
+    },
+    {
+      value: 'DeliveryManager',
+      label: 'Delivery Manager',
+      description: 'Reviews timeline and delivery feasibility in approval workflows.',
+      color: 'delivery'
     }
   ];
 
@@ -57,6 +69,10 @@ export class CreateUserComponent {
   }
 
   get f() { return this.form.controls; }
+
+  selectRole(value: UserRole): void {
+    this.f['role'].setValue(value);
+  }
 
   hasLength(min: number): boolean {
     return (this.f['password'].value?.length ?? 0) >= min;
@@ -133,7 +149,13 @@ export class CreateUserComponent {
   }
 
   private onSuccess(name: string, role: UserRole): void {
-    const roleLabel = role === 'SalesRepresentative' ? 'Sales Representative' : 'Solution Architect';
+    const roleLabels: Record<UserRole, string> = {
+      SalesRepresentative: 'Sales Representative',
+      SolutionArchitect:   'Solution Architect',
+      Financer:            'Financer',
+      DeliveryManager:     'Delivery Manager'
+    };
+    const roleLabel = roleLabels[role];
     this.loading.set(false);
     // Brief success flash, then navigate to user list
     this.success.set(`${name} (${roleLabel}) created successfully!`);

@@ -1,0 +1,210 @@
+.review-form {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.section-title { margin: 0; font-size: 16px; font-weight: 700; }
+
+.card__header--row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.proposal-panel {
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px solid var(--color-border);
+  max-height: 520px;
+  overflow-y: auto;
+}
+
+.section-comments {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+
+  &__hint {
+    margin: 0 0 4px;
+    font-size: 13px;
+    color: var(--color-text-muted);
+  }
+}
+
+.section-comment {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+
+  label {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--color-text);
+  }
+}
+
+.info-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+
+  @media (max-width: 800px) { grid-template-columns: 1fr; }
+}
+
+.info-item {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+
+  &__label {
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: .4px;
+    color: var(--color-text-muted);
+  }
+
+  &__value {
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--color-text);
+  }
+}
+
+.stage-badge {
+  display: inline-flex;
+  padding: 3px 10px;
+  font-size: 12px;
+  font-weight: 600;
+  border-radius: 999px;
+  background: #dbeafe;
+  color: #1e40af;
+}
+
+.submission-note {
+  margin-top: 16px;
+  padding: 12px 14px;
+  border-radius: var(--radius-md);
+  background: var(--color-surface-alt);
+  border: 1px solid var(--color-border);
+
+  &__label {
+    display: block;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: .4px;
+    color: var(--color-text-muted);
+    margin-bottom: 6px;
+  }
+
+  p {
+    margin: 0;
+    font-size: 13px;
+    color: var(--color-text-muted);
+    line-height: 1.5;
+  }
+}
+
+.decision-options {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.decision-option {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-4);
+  padding: var(--space-4) var(--space-5);
+  border: 2px solid var(--color-border);
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  background: var(--color-surface-alt);
+  transition: all var(--transition-normal);
+
+  input[type="radio"] {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    border: 0;
+  }
+
+  &:hover { border-color: #cbd5e1; background: var(--color-surface); }
+
+  &--active.decision-option--approve {
+    border-color: var(--color-primary);
+    background: #eff6ff;
+    box-shadow: 0 0 0 3px rgba(59, 130, 246, .1);
+
+    .decision-option__radio-ring { border-color: var(--color-primary); }
+    .decision-option__radio-dot  { background: var(--color-primary); }
+  }
+
+  &--active.decision-option--reject {
+    border-color: var(--color-error);
+    background: #fef2f2;
+    box-shadow: 0 0 0 3px rgba(239, 68, 68, .1);
+
+    .decision-option__radio-ring { border-color: var(--color-error); }
+    .decision-option__radio-dot  { background: var(--color-error); }
+  }
+
+  &__indicator { flex-shrink: 0; padding-top: 2px; }
+
+  &__radio-ring {
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    border: 2px solid var(--color-border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  &__radio-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: transparent;
+  }
+
+  &__body { flex: 1; }
+
+  &__label {
+    display: block;
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--color-text);
+    margin-bottom: 4px;
+  }
+
+  &__desc {
+    margin: 0;
+    font-size: 13px;
+    color: var(--color-text-muted);
+    line-height: 1.5;
+  }
+}
+
+.form-actions {
+  display: flex;
+  gap: 10px;
+  padding-bottom: 24px;
+}
+
+.required { color: var(--color-error); }
+
+.loading-state {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-3);
+  padding: var(--space-12);
+  color: var(--color-text-muted);
+}

@@ -1,0 +1,163 @@
+<div class="page-content">
+
+  <div class="page-header">
+    <div>
+      <h2 class="page-header__title">Review Proposal</h2>
+      <p class="page-header__subtitle">Review the proposal and submit your approval decision.</p>
+    </div>
+    <a routerLink="/sales/approvals" class="btn btn-ghost btn-sm">← Back to Approvals</a>
+  </div>
+
+  @if (loading()) {
+    <div class="loading-state"><div class="spinner spinner--primary"></div> Loading review…</div>
+  } @else if (error() && !detail()) {
+    <div class="alert alert--error">{{ error() }}</div>
+  } @else if (detail(); as d) {
+    @if (success()) { <div class="alert alert--success">{{ success() }}</div> }
+    @if (error())   { <div class="alert alert--error">{{ error() }}</div> }
+
+    <form [formGroup]="form" (ngSubmit)="submit()" class="review-form">
+
+      <div class="card">
+        <div class="card__header card__header--row">
+          <h3 class="section-title">Proposal Information</h3>
+          <button type="button" class="btn btn-secondary btn-sm"
+                  [disabled]="proposalLoading()"
+                  (click)="toggleProposal()">
+            @if (proposalLoading()) {
+              <span class="spinner spinner--sm"></span> Loading…
+            } @else if (showProposal()) {
+              Hide Final Proposal
+            } @else {
+              View Final Proposal
+            }
+          </button>
+        </div>
+        <div class="card__body">
+          <div class="info-grid">
+            <div class="info-item">
+              <span class="info-item__label">Proposal Name</span>
+              <span class="info-item__value">{{ d.proposalName }}</span>
+            </div>
+            <div class="info-item">
+              <span class="info-item__label">Workflow Name</span>
+              <span class="info-item__value">{{ d.workflowName }}</span>
+            </div>
+            <div class="info-item">
+              <span class="info-item__label">Current Stage</span>
+              <span class="info-item__value">
+                <span class="stage-badge">{{ d.currentStage }}</span>
+              </span>
+            </div>
+            @if (d.versionNumber) {
+              <div class="info-item">
+                <span class="info-item__label">Proposal Version</span>
+                <span class="info-item__value">v{{ d.versionNumber }}</span>
+              </div>
+            }
+          </div>
+          @if (d.submissionComment) {
+            <div class="submission-note">
+              <span class="submission-note__label">Submission note</span>
+              <p>{{ d.submissionComment }}</p>
+            </div>
+          }
+          @if (proposalError()) {
+            <div class="alert alert--error" style="margin-top:12px">{{ proposalError() }}</div>
+          }
+          @if (showProposal() && finalDoc(); as doc) {
+            <div class="proposal-panel">
+              <app-final-proposal-preview [doc]="doc" [versionNumber]="d.versionNumber" />
+            </div>
+          }
+        </div>
+      </div>
+
+      @if (sectionForms().length) {
+        <div class="card">
+          <div class="card__header">
+            <h3 class="section-title">Section Comments</h3>
+          </div>
+          <div class="card__body section-comments">
+            <p class="section-comments__hint">Optional feedback per section. Leave blank if no comment.</p>
+            @for (grp of sectionForms(); track grp; let i = $index) {
+              <div class="section-comment" [formGroup]="grp">
+                <label [for]="'section-comment-' + i">
+                  {{ sections()[i].displayLabel }}
+                </label>
+                <textarea [id]="'section-comment-' + i"
+                          class="form-control"
+                          rows="2"
+                          formControlName="comment"
+                          [placeholder]="'Comments for ' + sections()[i].displayLabel + ' (optional)'"></textarea>
+              </div>
+            }
+          </div>
+        </div>
+      }
+
+      <div class="card">
+        <div class="card__header">
+          <h3 class="section-title">Approval Decision</h3>
+        </div>
+        <div class="card__body">
+          <div class="form-group">
+            <label for="approval-comment">Overall Comments <span class="required">*</span></label>
+            <textarea id="approval-comment" class="form-control" rows="4" formControlName="comment"
+                      placeholder="Enter your overall review comments…"></textarea>
+            @if (f['comment'].invalid && f['comment'].touched) {
+              <span class="form-error">Comments are required.</span>
+            }
+          </div>
+
+          <div class="form-group">
+            <label>Your Decision <span class="required">*</span></label>
+            <div class="decision-options">
+              <label class="decision-option"
+                     [class.decision-option--active]="f['decision'].value === 'Approve'"
+                     [class.decision-option--approve]="f['decision'].value === 'Approve'"
+                     (click)="selectDecision('Approve')">
+                <input type="radio" formControlName="decision" value="Approve" tabindex="-1" />
+                <div class="decision-option__indicator">
+                  <div class="decision-option__radio-ring">
+                    <div class="decision-option__radio-dot"></div>
+                  </div>
+                </div>
+                <div class="decision-option__body">
+                  <span class="decision-option__label">Approve</span>
+                  <span class="decision-option__desc">Move the proposal to the next stage or complete approval.</span>
+                </div>
+              </label>
+
+              <label class="decision-option"
+                     [class.decision-option--active]="f['decision'].value === 'Reject'"
+                     [class.decision-option--reject]="f['decision'].value === 'Reject'"
+                     (click)="selectDecision('Reject')">
+                <input type="radio" formControlName="decision" value="Reject" tabindex="-1" />
+                <div class="decision-option__indicator">
+                  <div class="decision-option__radio-ring">
+                    <div class="decision-option__radio-dot"></div>
+                  </div>
+                </div>
+                <div class="decision-option__body">
+                  <span class="decision-option__label">Reject</span>
+                  <span class="decision-option__desc">Return the proposal with your comments.</span>
+                </div>
+              </label>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="form-actions">
+        <button type="submit" class="btn btn-primary" [disabled]="saving()">
+          @if (saving()) { <span class="spinner spinner--white spinner--sm"></span> Submitting… }
+          @else { Submit Decision }
+        </button>
+        <a routerLink="/sales/approvals" class="btn btn-ghost">Cancel</a>
+      </div>
+
+    </form>
+  }
+
+</div>

@@ -45,6 +45,8 @@ export class LoginComponent {
           case 'Admin':              this.router.navigate(['/admin/dashboard']); break;
           case 'SalesRepresentative': this.router.navigate(['/sales/proposals']); break;
           case 'SolutionArchitect':  this.router.navigate(['/sales/proposals']); break;
+          case 'Financer':           this.router.navigate(['/sales/approvals']); break;
+          case 'DeliveryManager':    this.router.navigate(['/sales/approvals']); break;
           default:                   this.router.navigate(['/login']);
         }
       },

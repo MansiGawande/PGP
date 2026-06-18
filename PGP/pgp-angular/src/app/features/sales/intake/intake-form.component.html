@@ -3,7 +3,13 @@
   <div class="page-header">
     <div>
       <h2 class="page-header__title">{{ draftId() ? 'Edit Draft' : 'New Client Intake' }}</h2>
-      <p class="page-header__subtitle">Fill in the project details to generate an AI-powered proposal.</p>
+      <p class="page-header__subtitle">
+        @if (resumingDraft()) {
+          Resuming your saved draft — complete the form and submit for review to generate a proposal.
+        } @else {
+          Fill in the project details. Save Draft anytime to continue later.
+        }
+      </p>
     </div>
     <a routerLink="/sales/proposals" class="btn btn-secondary">
       <svg viewBox="0 0 20 20" fill="currentColor" width="16" height="16"><path fill-rule="evenodd" d="M9.707 16.707a1 1 0 01-1.414 0l-6-6a1 1 0 010-1.414l6-6a1 1 0 011.414 1.414L5.414 9H17a1 1 0 110 2H5.414l4.293 4.293a1 1 0 010 1.414z" clip-rule="evenodd"/></svg>
@@ -24,17 +30,31 @@
       </div>
       <div class="card__body grid-2">
         <div class="form-group">
-          <label>Company Name</label>
-          <input type="text" class="form-control" formControlName="clientCompanyName" placeholder="Acme Corporation" />
+          <label>Company Name <span class="required">*</span></label>
+          <input type="text" class="form-control"
+                 [class.is-invalid]="form.get('clientCompanyName')?.invalid && form.get('clientCompanyName')?.touched"
+                 formControlName="clientCompanyName" placeholder="Acme Corporation" />
+          @if (form.get('clientCompanyName')?.errors?.['required'] && form.get('clientCompanyName')?.touched) {
+            <span class="form-error">Company name is required.</span>
+          }
         </div>
         <div class="form-group">
-          <label>Contact Person</label>
-          <input type="text" class="form-control" formControlName="clientContactName" placeholder="Jane Doe" />
+          <label>Contact Person <span class="required">*</span></label>
+          <input type="text" class="form-control"
+                 [class.is-invalid]="form.get('clientContactName')?.invalid && form.get('clientContactName')?.touched"
+                 formControlName="clientContactName" placeholder="Jane Doe" />
+          @if (form.get('clientContactName')?.errors?.['required'] && form.get('clientContactName')?.touched) {
+            <span class="form-error">Contact person is required.</span>
+          }
         </div>
         <div class="form-group grid-span-2">
-          <label>Contact Email</label>
-          <input type="email" class="form-control" formControlName="clientEmail" placeholder="jane@acme.com" />
-          @if (form.get('clientEmail')?.invalid && form.get('clientEmail')?.touched) {
+          <label>Contact Email <span class="required">*</span></label>
+          <input type="email" class="form-control"
+                 [class.is-invalid]="form.get('clientEmail')?.invalid && form.get('clientEmail')?.touched"
+                 formControlName="clientEmail" placeholder="jane@acme.com" />
+          @if (form.get('clientEmail')?.errors?.['required'] && form.get('clientEmail')?.touched) {
+            <span class="form-error">Contact email is required.</span>
+          } @else if (form.get('clientEmail')?.errors?.['email'] && form.get('clientEmail')?.touched) {
             <span class="form-error">Enter a valid email address.</span>
           }
         </div>
@@ -50,25 +70,37 @@
       <div class="card__body">
         <div class="form-group">
           <label>Project Title <span class="required">*</span></label>
-          <input type="text" class="form-control" formControlName="projectTitle" placeholder="e.g. E-Commerce Platform Redesign" />
+          <input type="text" class="form-control"
+                 [class.is-invalid]="form.get('projectTitle')?.invalid && form.get('projectTitle')?.touched"
+                 formControlName="projectTitle" placeholder="e.g. E-Commerce Platform Redesign" />
           @if (form.get('projectTitle')?.invalid && form.get('projectTitle')?.touched) {
             <span class="form-error">Project title is required.</span>
           }
         </div>
         <div class="grid-2" style="margin-top:0">
           <div class="form-group">
-            <label>Project Type</label>
-            <select class="form-control" formControlName="projectType">
+            <label>Project Type <span class="required">*</span></label>
+            <select class="form-control"
+                    [class.is-invalid]="form.get('projectType')?.invalid && form.get('projectType')?.touched"
+                    formControlName="projectType">
               <option value="">Select type...</option>
               @for (t of projectTypes; track t) { <option [value]="t">{{ t }}</option> }
             </select>
+            @if (form.get('projectType')?.errors?.['required'] && form.get('projectType')?.touched) {
+              <span class="form-error">Project type is required.</span>
+            }
           </div>
           <div class="form-group">
-            <label>Industry</label>
-            <select class="form-control" formControlName="industry">
+            <label>Industry <span class="required">*</span></label>
+            <select class="form-control"
+                    [class.is-invalid]="form.get('industry')?.invalid && form.get('industry')?.touched"
+                    formControlName="industry">
               <option value="">Select industry...</option>
               @for (i of industries; track i) { <option [value]="i">{{ i }}</option> }
             </select>
+            @if (form.get('industry')?.errors?.['required'] && form.get('industry')?.touched) {
+              <span class="form-error">Industry is required.</span>
+            }
           </div>
         </div>
       </div>
@@ -82,9 +114,14 @@
       </div>
       <div class="card__body">
         <div class="form-group">
-          <label>Key Deliverables</label>
-          <textarea class="form-control" formControlName="keyDeliverables" rows="3"
-            placeholder="e.g. Responsive web app, REST API, Admin dashboard, Mobile app (iOS & Android)..."></textarea>
+          <label>Key Deliverables <span class="required">*</span></label>
+          <textarea class="form-control"
+                    [class.is-invalid]="form.get('keyDeliverables')?.invalid && form.get('keyDeliverables')?.touched"
+                    formControlName="keyDeliverables" rows="3"
+                    placeholder="e.g. Responsive web app, REST API, Admin dashboard, Mobile app (iOS & Android)..."></textarea>
+          @if (form.get('keyDeliverables')?.errors?.['required'] && form.get('keyDeliverables')?.touched) {
+            <span class="form-error">Key deliverables are required.</span>
+          }
         </div>
         <div class="form-group">
           <label>Technology Preferences</label>
@@ -93,15 +130,19 @@
         </div>
         <div class="form-group">
           <label>
-            Project Description
+            Project Description <span class="required">*</span>
             <span class="char-counter" [class.char-counter--warn]="descLen > 0 && descLen < 100"
                   [class.char-counter--ok]="descLen >= 100">
               {{ descLen }} / 100 min
             </span>
           </label>
-          <textarea class="form-control" formControlName="projectDescription" rows="6"
-            placeholder="Describe the client's business problem, current pain points, expected outcomes, and scope in detail (minimum 100 characters)..."></textarea>
-          @if (form.get('projectDescription')?.invalid && form.get('projectDescription')?.touched) {
+          <textarea class="form-control"
+                    [class.is-invalid]="form.get('projectDescription')?.invalid && form.get('projectDescription')?.touched"
+                    formControlName="projectDescription" rows="6"
+                    placeholder="Describe the client's business problem, current pain points, expected outcomes, and scope in detail (minimum 100 characters)..."></textarea>
+          @if (form.get('projectDescription')?.errors?.['required'] && form.get('projectDescription')?.touched) {
+            <span class="form-error">Project description is required.</span>
+          } @else if (form.get('projectDescription')?.errors?.['minlength'] && form.get('projectDescription')?.touched) {
             <span class="form-error">Project description must be at least 100 characters.</span>
           }
         </div>
@@ -121,22 +162,30 @@
       </div>
       <div class="card__body grid-2">
         <div class="form-group">
-          <label>Budget Range (USD)</label>
+          <label>Budget Range (USD) <span class="required">*</span></label>
           <div class="currency-input">
             <span class="currency-symbol">$</span>
-            <input type="number" class="form-control" formControlName="budgetRange"
-                   placeholder="50000" min="1" />
+            <input type="number" class="form-control"
+                   [class.is-invalid]="form.get('budgetRange')?.invalid && form.get('budgetRange')?.touched"
+                   formControlName="budgetRange" placeholder="50000" min="1" />
           </div>
-          @if (form.get('budgetRange')?.invalid && form.get('budgetRange')?.touched) {
+          @if (form.get('budgetRange')?.errors?.['required'] && form.get('budgetRange')?.touched) {
+            <span class="form-error">Budget range is required.</span>
+          } @else if (form.get('budgetRange')?.errors?.['min'] && form.get('budgetRange')?.touched) {
             <span class="form-error">Budget must be a positive value.</span>
           }
         </div>
         <div class="form-group">
-          <label>Timeline Expectation</label>
-          <select class="form-control" formControlName="timelineExpectation">
+          <label>Timeline Expectation <span class="required">*</span></label>
+          <select class="form-control"
+                  [class.is-invalid]="form.get('timelineExpectation')?.invalid && form.get('timelineExpectation')?.touched"
+                  formControlName="timelineExpectation">
             <option value="">Select timeline...</option>
             @for (t of timelines; track t) { <option [value]="t">{{ t }}</option> }
           </select>
+          @if (form.get('timelineExpectation')?.errors?.['required'] && form.get('timelineExpectation')?.touched) {
+            <span class="form-error">Timeline expectation is required.</span>
+          }
         </div>
       </div>
     </div>
@@ -192,6 +241,19 @@
           <small>PDF, DOCX, TXT · Max 20 MB per file</small>
         </label>
 
+        @if (savedDocuments().length > 0) {
+          <div class="file-list file-list--saved">
+            <div class="file-list__label">Already uploaded</div>
+            @for (doc of savedDocuments(); track doc.id) {
+              <div class="file-item file-item--saved">
+                <svg viewBox="0 0 20 20" fill="currentColor" width="16" height="16"><path fill-rule="evenodd" d="M4 4a2 2 0 012-2h4.586A2 2 0 0112 2.586L15.414 6A2 2 0 0116 7.414V16a2 2 0 01-2 2H6a2 2 0 01-2-2V4z" clip-rule="evenodd"/></svg>
+                <span class="file-item__name">{{ doc.fileName }}</span>
+                <span class="file-item__size muted text-xs">saved</span>
+              </div>
+            }
+          </div>
+        }
+
         @if (pendingFiles.length > 0) {
           <div class="file-list">
             @for (file of pendingFiles; track file.name; let i = $index) {
@@ -219,7 +281,7 @@
               <path d="M7.707 10.293a1 1 0 10-1.414 1.414l3 3a1 1 0 001.414 0l3-3a1 1 0 00-1.414-1.414L11 11.586V6h5a2 2 0 012 2v7a2 2 0 01-2 2H4a2 2 0 01-2-2V8a2 2 0 012-2h5v5.586l-1.293-1.293z"/>
             </svg>
           }
-          Save as Draft
+          Save Draft
         </button>
         <button type="button" class="btn btn-primary btn-lg" (click)="submitForReview()" [disabled]="loading() || saving()">
           @if (loading() || uploadingDocs()) {
