@@ -1,8 +1,16 @@
+.page-header__actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
 .intake-layout {
   display: flex;
   flex-direction: column;
   gap: var(--space-5);
-  max-width: 860px;
+  max-width: 780px;
+  width: 100%;
+  margin-left: 300px;
 }
 
 .section-card {
@@ -157,15 +165,18 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: var(--space-5) var(--space-6);
+  padding: var(--space-4) var(--space-5);
   background: var(--color-surface);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-lg);
   box-shadow: var(--shadow-sm);
   position: sticky;
   bottom: 16px;
+  max-width: 780px;
+  width: 100%;
 
-  &__right { display: flex; gap: var(--space-3); }
+  &__right { display: flex; gap: var(--space-3); align-items: center; }
+  &__left  { display: flex; align-items: center; }
 }
 
 /* ── Required mark ────────────────────────────────────────── */

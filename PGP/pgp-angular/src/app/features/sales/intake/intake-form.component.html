@@ -11,10 +11,26 @@
         }
       </p>
     </div>
-    <a routerLink="/sales/proposals" class="btn btn-secondary">
-      <svg viewBox="0 0 20 20" fill="currentColor" width="16" height="16"><path fill-rule="evenodd" d="M9.707 16.707a1 1 0 01-1.414 0l-6-6a1 1 0 010-1.414l6-6a1 1 0 011.414 1.414L5.414 9H17a1 1 0 110 2H5.414l4.293 4.293a1 1 0 010 1.414z" clip-rule="evenodd"/></svg>
-      My Proposals
-    </a>
+    <div class="page-header__actions">
+      @if (resumingDraft()) {
+        <button type="button" class="btn btn-danger btn-sm"
+                [disabled]="clearing()"
+                (click)="clearDraft()">
+          @if (clearing()) {
+            <span class="spinner spinner--white spinner--sm"></span> Clearing…
+          } @else {
+            <svg viewBox="0 0 20 20" fill="currentColor" width="16" height="16">
+              <path fill-rule="evenodd" d="M9 2a1 1 0 00-.894.553L7.382 4H4a1 1 0 000 2v10a2 2 0 002 2h8a2 2 0 002-2V6a1 1 0 100-2h-3.382l-.724-1.447A1 1 0 0011 2H9zM7 8a1 1 0 012 0v6a1 1 0 11-2 0V8zm5-1a1 1 0 00-1 1v6a1 1 0 102 0V8a1 1 0 00-1-1z" clip-rule="evenodd"/>
+            </svg>
+            Clear Draft
+          }
+        </button>
+      }
+      <a routerLink="/sales/proposals" class="btn btn-secondary">
+        <svg viewBox="0 0 20 20" fill="currentColor" width="16" height="16"><path fill-rule="evenodd" d="M9.707 16.707a1 1 0 01-1.414 0l-6-6a1 1 0 010-1.414l6-6a1 1 0 011.414 1.414L5.414 9H17a1 1 0 110 2H5.414l4.293 4.293a1 1 0 010 1.414z" clip-rule="evenodd"/></svg>
+        My Proposals
+      </a>
+    </div>
   </div>
 
   @if (success()) { <div class="alert alert--success">{{ success() }}</div> }
@@ -276,16 +292,19 @@
       </div>
       <div class="intake-actions__right">
         <button type="button" class="btn btn-secondary" (click)="saveAsDraft()" [disabled]="saving() || loading()">
-          @if (saving()) { <span class="spinner spinner--primary"></span> } @else {
+          @if (saving()) {
+            <span class="spinner spinner--primary spinner--sm"></span> Saving…
+          } @else {
             <svg viewBox="0 0 20 20" fill="currentColor" width="15" height="15">
               <path d="M7.707 10.293a1 1 0 10-1.414 1.414l3 3a1 1 0 001.414 0l3-3a1 1 0 00-1.414-1.414L11 11.586V6h5a2 2 0 012 2v7a2 2 0 01-2 2H4a2 2 0 01-2-2V8a2 2 0 012-2h5v5.586l-1.293-1.293z"/>
             </svg>
+            Save Draft
           }
-          Save Draft
         </button>
-        <button type="button" class="btn btn-primary btn-lg" (click)="submitForReview()" [disabled]="loading() || saving()">
+        <button type="button" class="btn btn-primary" (click)="submitForReview()" [disabled]="loading() || saving()">
           @if (loading() || uploadingDocs()) {
-            <span class="spinner"></span> {{ uploadingDocs() ? 'Uploading docs...' : 'Submitting...' }}
+            <span class="spinner spinner--white spinner--sm"></span>
+            {{ uploadingDocs() ? 'Uploading…' : 'Submitting…' }}
           } @else {
             <svg viewBox="0 0 20 20" fill="currentColor" width="15" height="15">
               <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-8.707l-3-3a1 1 0 00-1.414 0l-3 3a1 1 0 001.414 1.414L9 9.414V13a1 1 0 102 0V9.414l1.293 1.293a1 1 0 001.414-1.414z" clip-rule="evenodd"/>

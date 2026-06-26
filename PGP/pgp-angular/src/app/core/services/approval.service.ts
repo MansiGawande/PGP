@@ -11,7 +11,7 @@ import {
   SubmitProposalApprovalRequest
 } from '../models/approval.model';
 
-@Injectable({ providedIn: 'root' })
+@Injectable({ providedIn: 'root' }) // Injectable so that inject somewhere else with its dependencies create 1 singleton instance of the whole app
 export class ApprovalService {
   private readonly http   = inject(HttpClient);
   private readonly apiUrl = `${environment.apiUrl}/approval`;

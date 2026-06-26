@@ -147,33 +147,130 @@
                         <td class="text-xs muted">{{ doc.uploadedAt | date:'mediumDate' }}</td>
                         <td>
                           <div class="action-btns">
-                            <button class="btn btn-ghost btn-xs" (click)="toggleDoc(doc.id)">{{ expandedDocId() === doc.id ? 'Hide' : 'Details' }}</button>
-                            @if (canAct) { <button class="btn btn-danger btn-xs" (click)="deleteDoc(doc)">Delete</button> }
+                            <button class="btn btn-ghost btn-xs" (click)="toggleDoc(doc.id)">
+                              {{ expandedDocId() === doc.id ? 'Hide' : 'Preview' }}
+                            </button>
+                            @if (canAct) {
+                              <button class="btn btn-danger btn-xs" (click)="deleteDoc(doc)">Delete</button>
+                            }
                           </div>
                         </td>
                       </tr>
+
                       @if (expandedDocId() === doc.id) {
                         <tr class="expanded-row"><td colspan="7">
                           <div class="expanded-content">
-                            <div class="expanded-section">
-                              <h4 class="expanded-section__title">Raw Extracted Text <span class="sub-label">({{ doc.fileType }} via {{ libraryFor(doc.fileType) }})</span></h4>
-                              <div class="text-box">
-                                @if (doc.extractedText) { <pre class="extracted-pre">{{ doc.extractedText }}</pre> }
-                                @else { <span class="muted">No text extracted.</span> }
+
+                            <!-- ── Preview header ──────────────────────────── -->
+                            <div class="preview-bar">
+                              <div class="preview-bar__left">
+                                <span class="preview-filename">{{ doc.fileName }}</span>
+                                <span class="filetype-pill filetype-pill--{{ doc.fileType.toLowerCase() }}">
+                                  {{ doc.fileType }}
+                                </span>
+                                @if (doc.fileType.toUpperCase() === 'DOCX') {
+                                  <span class="preview-note">
+                                    Powered by Microsoft Office Online · requires a public URL
+                                  </span>
+                                }
                               </div>
+                              <a [href]="getFileUrl(doc.fileUrl)"
+                                 [download]="doc.fileName"
+                                 target="_blank"
+                                 rel="noopener"
+                                 class="btn btn-secondary btn-xs">
+                                <svg viewBox="0 0 20 20" fill="currentColor" width="13" height="13">
+                                  <path fill-rule="evenodd" d="M3 17a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm3.293-7.707a1 1 0 011.414 0L9 10.586V3a1 1 0 112 0v7.586l1.293-1.293a1 1 0 111.414 1.414l-3 3a1 1 0 01-1.414 0l-3-3a1 1 0 010-1.414z" clip-rule="evenodd"/>
+                                </svg>
+                                Download
+                              </a>
                             </div>
+
+                            <!-- ── Preview area ────────────────────────────── -->
+
+                            <!-- PDF — native browser renderer via iframe -->
+                            @if (doc.fileType.toUpperCase() === 'PDF') {
+                              <div class="doc-embed-wrap">
+                                <iframe [src]="getSafeFileUrl(doc.fileUrl)"
+                                        class="doc-embed-frame"
+                                        [title]="doc.fileName"
+                                        loading="lazy">
+                                </iframe>
+                              </div>
+                            }
+
+                            <!-- DOCX — Microsoft Office Online viewer -->
+                            @else if (doc.fileType.toUpperCase() === 'DOCX') {
+                              <div class="doc-embed-wrap">
+                                <iframe [src]="getSafeOfficeOnlineUrl(doc.fileUrl)"
+                                        class="doc-embed-frame"
+                                        [title]="doc.fileName"
+                                        loading="lazy"
+                                        allow="fullscreen">
+                                </iframe>
+                              </div>
+                              <!-- Fallback: open in new tab (works on localhost too) -->
+                              <div class="office-fallback">
+                                <svg viewBox="0 0 20 20" fill="currentColor" width="16" height="16">
+                                  <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd"/>
+                                </svg>
+                                If preview doesn't load (localhost), use the
+                                <a [href]="getOfficeOnlineUrl(doc.fileUrl)" target="_blank" rel="noopener">
+                                  Office Online link
+                                </a>
+                                or download the file directly.
+                              </div>
+                            }
+
+                            <!--
+                              TXT — served directly from wwwroot via ASP.NET static files.
+                              The browser renders the raw file in an iframe:
+                              all whitespace, line breaks, indentation and spacing
+                              are preserved exactly as the user uploaded the document.
+                            -->
+                            @else if (doc.fileType.toUpperCase() === 'TXT') {
+                              <div class="doc-embed-wrap">
+                                <iframe [src]="getSafeFileUrl(doc.fileUrl)"
+                                        class="doc-embed-frame doc-embed-frame--txt"
+                                        [title]="doc.fileName"
+                                        loading="lazy">
+                                </iframe>
+                              </div>
+                            }
+
+                            <!-- Unknown / unsupported type -->
+                            @else {
+                              <div class="doc-preview-empty">
+                                <svg viewBox="0 0 20 20" fill="currentColor" width="20" height="20">
+                                  <path fill-rule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z" clip-rule="evenodd"/>
+                                </svg>
+                                <span>Preview not available for <strong>{{ doc.fileType }}</strong> files. Download the file to view it.</span>
+                              </div>
+                            }
+
+                            <!-- ── AI Analysis ─────────────────────────────── -->
                             @if (doc.aiAnalysis; as ai) {
-                              <div class="expanded-section">
-                                <h4 class="expanded-section__title">Per-document AI Analysis</h4>
+                              <div class="expanded-section" style="margin-top:16px">
+                                <h4 class="expanded-section__title">AI Analysis</h4>
                                 <div class="ai-mini-grid">
-                                  <div class="ai-card"><div class="ai-card__label">Summary</div><div class="ai-card__value">{{ ai.summary }}</div></div>
-                                  <div class="ai-card"><div class="ai-card__label">Complexity</div><span class="complexity-badge complexity-badge--{{ ai.complexityLevel?.toLowerCase() }}">{{ ai.complexityLevel }}</span></div>
-                                  <div class="ai-card ai-card--full"><div class="ai-card__label">Key Requirements</div>
-                                    <ul class="ai-list">@for (r of ai.keyRequirements; track r) { <li>{{ r }}</li> }</ul>
+                                  <div class="ai-card">
+                                    <div class="ai-card__label">Summary</div>
+                                    <div class="ai-card__value">{{ ai.summary }}</div>
+                                  </div>
+                                  <div class="ai-card">
+                                    <div class="ai-card__label">Complexity</div>
+                                    <span class="complexity-badge complexity-badge--{{ ai.complexityLevel?.toLowerCase() }}">{{ ai.complexityLevel }}</span>
+                                  </div>
+                                  <div class="ai-card ai-card--full">
+                                    <div class="ai-card__label">Key Requirements</div>
+                                    <ul class="ai-list">
+                                      @for (r of ai.keyRequirements; track r) { <li>{{ r }}</li> }
+                                    </ul>
                                   </div>
                                 </div>
                               </div>
                             }
+
                           </div>
                         </td></tr>
                       }

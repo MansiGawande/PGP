@@ -43,6 +43,14 @@ export const routes: Routes = [
       {
         path: 'workflows/edit/:id',
         loadComponent: () => import('./features/admin/create-workflow/create-workflow.component').then(m => m.CreateWorkflowComponent)
+      },
+      {
+        path: 'rate-cards',
+        loadComponent: () => import('./features/admin/rate-cards/rate-cards.component').then(m => m.RateCardsComponent)
+      },
+      {
+        path: 'audit-log',
+        loadComponent: () => import('./features/audit-log/audit-log.component').then(m => m.AuditLogComponent)
       }
     ]
   },
@@ -83,6 +91,10 @@ export const routes: Routes = [
       {
         path: 'profile',
         loadComponent: () => import('./features/profile/profile.component').then(m => m.ProfileComponent)
+      },
+      {
+        path: 'audit-log',
+        loadComponent: () => import('./features/audit-log/audit-log.component').then(m => m.AuditLogComponent)
       }
     ]
   },

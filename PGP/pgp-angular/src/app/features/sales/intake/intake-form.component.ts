@@ -27,6 +27,7 @@ export class IntakeFormComponent implements OnInit {
   form!: FormGroup;
   loading   = signal(false);
   saving    = signal(false);
+  clearing  = signal(false);
   success   = signal('');
   error     = signal('');
   draftId   = signal<number | null>(null);
@@ -93,7 +94,9 @@ export class IntakeFormComponent implements OnInit {
     this.proposalSvc.getById(id).subscribe({
       next: p => {
         if (!p.isDraft) {
-          this.error.set('This proposal has already been submitted.');
+          // Not a draft — reset to a blank new form instead of loading it
+          this.draftId.set(null);
+          this.resumingDraft.set(false);
           return;
         }
         this.form.patchValue({
@@ -119,6 +122,32 @@ export class IntakeFormComponent implements OnInit {
         });
       },
       error: () => this.error.set('Could not load draft.')
+    });
+  }
+
+  /** Delete the currently loaded draft from the database and reset to a blank form. */
+  clearDraft(): void {
+    const id = this.draftId();
+    if (!id) return;
+
+    this.clearing.set(true);
+    this.error.set('');
+    this.success.set('');
+
+    this.proposalSvc.deleteDraft(id).subscribe({
+      next: () => {
+        this.draftId.set(null);
+        this.resumingDraft.set(false);
+        this.clearing.set(false);
+        this.savedDocuments.set([]);
+        this.pendingFiles = [];
+        this.form.reset();
+        this.success.set('Draft cleared. You can start a new intake form.');
+      },
+      error: (e) => {
+        this.clearing.set(false);
+        this.error.set(e.error?.message ?? 'Could not clear the draft. Please try again.');
+      }
     });
   }
 

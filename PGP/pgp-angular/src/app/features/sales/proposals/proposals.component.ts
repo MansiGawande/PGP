@@ -5,6 +5,7 @@ import {
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
+import { environment } from '../../../../environments/environment';
 import { ProposalService } from '../../../core/services/proposal.service';
 import { ApprovalService } from '../../../core/services/approval.service';
 import { ProposalResponse } from '../../../core/models/proposal.model';
@@ -46,7 +47,13 @@ export class ProposalsComponent implements OnInit, OnDestroy {
   get isAdmin()      { return this.auth.currentUser()?.role === 'Admin'; }
   get isSalesRep()   { return this.auth.currentUser()?.role === 'SalesRepresentative'; }
   get isArchitect()  { return this.auth.currentUser()?.role === 'SolutionArchitect'; }
-  get canSendProposal() { return this.isAdmin || this.isArchitect; }
+  get canSendProposal() { return this.isAdmin || this.isArchitect || this.isSalesRep; }
+
+  private readonly backendOrigin = environment.apiUrl.replace('/api', '');
+  docDownloadUrl(fileUrl: string): string {
+    if (!fileUrl) return '#';
+    return fileUrl.startsWith('http') ? fileUrl : `${this.backendOrigin}${fileUrl}`;
+  }
 
   get pageTitle(): string {
     if (this.isSalesRep)  return 'My Proposals';
@@ -113,6 +120,18 @@ export class ProposalsComponent implements OnInit, OnDestroy {
 
   isInWorkflow(p: ProposalResponse): boolean {
     return !!p.inApprovalWorkflow;
+  }
+
+  statusLabel(s: string): string {
+    const map: Record<string, string> = {
+      InReview:  'In Review',
+      Pending:   'Pending',
+      Draft:     'Draft',
+      Generated: 'Generated',
+      Approved:  'Approved',
+      Rejected:  'Rejected',
+    };
+    return map[s] ?? s;
   }
 
   openSendModal(p: ProposalResponse): void {

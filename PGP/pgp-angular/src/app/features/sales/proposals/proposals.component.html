@@ -87,54 +87,75 @@
           <tbody>
             @for (p of filtered; track p.id) {
               <tr>
-                <td>
+
+                <!-- Project -->
+                <td class="col-project">
                   <div class="proposal-title">{{ p.projectTitle }}</div>
-                  @if (p.industryVertical || p.serviceLine || p.geography) {
-                    <div class="proposal-tags">
-                      @if (p.industryVertical) { <span class="tag">{{ p.industryVertical }}</span> }
-                      @if (p.serviceLine)      { <span class="tag">{{ p.serviceLine }}</span> }
-                      @if (p.geography)        { <span class="tag tag--geo">{{ p.geography }}</span> }
-                    </div>
+                  <div class="proposal-meta">{{ p.industry || p.industryVertical || '—' }}</div>
+                </td>
+
+                <!-- Client -->
+                <td class="hide-mobile">
+                  <div class="cell-main">{{ p.clientCompanyName || '—' }}</div>
+                  @if (p.clientContactName) {
+                    <div class="cell-sub">{{ p.clientContactName }}</div>
                   }
                 </td>
-                <td class="hide-mobile">
-                  <div class="text-sm">{{ p.clientCompanyName || '—' }}</div>
-                  <div class="text-xs muted">{{ p.clientContactName }}</div>
-                </td>
-                <td><span class="text-sm">{{ p.projectType || '—' }}</span></td>
+
+                <!-- Type -->
+                <td><span class="cell-main">{{ p.projectType || '—' }}</span></td>
+
+                <!-- Status -->
                 <td>
-                  <span class="status-badge" [class]="'status-badge--' + p.status.toLowerCase()">{{ p.status }}</span>
+                  <span class="status-badge" [class]="'status-badge--' + p.status.toLowerCase()">
+                    {{ statusLabel(p.status) }}
+                  </span>
                 </td>
-                <td class="hide-mobile">
-                  <span class="doc-count" [class.doc-count--has]="p.documentCount > 0">{{ p.documentCount }}</span>
+
+                <!-- Docs — clickable download links -->
+                <td class="hide-mobile col-docs">
+                  @if (p.documents && p.documents.length > 0) {
+                    <div class="doc-list">
+                      @for (doc of p.documents; track doc.id) {
+                        <a [href]="docDownloadUrl(doc.fileUrl)"
+                           target="_blank"
+                           class="doc-link"
+                           [title]="doc.fileName">
+                          <svg viewBox="0 0 20 20" fill="currentColor" width="12" height="12">
+                            <path fill-rule="evenodd" d="M3 17a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm3.293-7.707a1 1 0 011.414 0L9 10.586V3a1 1 0 112 0v7.586l1.293-1.293a1 1 0 111.414 1.414l-3 3a1 1 0 01-1.414 0l-3-3a1 1 0 010-1.414z" clip-rule="evenodd"/>
+                          </svg>
+                          <span class="doc-link__name">{{ doc.fileName }}</span>
+                        </a>
+                      }
+                    </div>
+                  } @else {
+                    <span class="cell-empty">—</span>
+                  }
                 </td>
-                <td class="hide-mobile text-xs muted" [attr.data-order]="p.createdAt">{{ p.createdAt | date:'mediumDate' }}</td>
-                <td>
-                  <div class="btn btn-group">
+
+                <!-- Date -->
+                <td class="hide-mobile cell-sub" [attr.data-order]="p.createdAt">
+                  {{ p.createdAt | date:'mediumDate' }}
+                </td>
+
+                <!-- Actions -->
+                <td class="col-actions">
+                  <div class="action-btns">
                     @if (p.isDraft && isSalesRep) {
                       <a [routerLink]="['/sales/intake', p.id]" class="btn btn-secondary btn-sm">Edit</a>
                     } @else {
-                      <a [routerLink]="['/sales/proposals', p.id]" class="btn btn-ghost btn-sm">View</a>
+                      <a [routerLink]="['/sales/proposals', p.id]" class="btn btn-outline btn-sm">View</a>
                     }
-                    @if (!p.isDraft) {
-                      <a [routerLink]="['/sales/proposals', p.id]" class="btn btn-ai btn-sm" title="Generate / review proposal">
-                        <svg viewBox="0 0 20 20" fill="currentColor" width="13" height="13">
-                          <path fill-rule="evenodd" d="M11.3 1.046A1 1 0 0112 2v5h4a1 1 0 01.82 1.573l-7 10A1 1 0 018 18v-5H4a1 1 0 01-.82-1.573l7-10a1 1 0 011.12-.38z" clip-rule="evenodd"/>
-                        </svg>
-                        Generate
-                      </a>
-                    } @else {
-                      <button type="button" class="btn btn-ai btn-sm" disabled title="Submit draft before generating">Generate</button>
-                    }
-                    @if (canSend(p)) {
-                      <button type="button" class="btn btn-secondary btn-sm"
-                              (click)="openSendModal(p); $event.stopPropagation()">Send</button>
-                    } @else if (canSendProposal && !p.isDraft && isInWorkflow(p)) {
-                      <button type="button" class="btn btn-ghost btn-sm" disabled
-                              title="Already in approval workflow">In Review</button>
+                    @if (isInWorkflow(p)) {
+                      <span class="badge-review">In Review</span>
+                    } @else if (canSend(p)) {
+                      <button type="button" class="btn btn-primary btn-sm" (click)="openSendModal(p)">
+                        Send
+                      </button>
                     }
                   </div>
                 </td>
+
               </tr>
             }
           </tbody>
@@ -143,54 +164,71 @@
     </div>
   }
 
-</div>
-
-@if (sendModalOpen()) {
-  <div class="send-modal-backdrop" (click)="closeSendModal()"></div>
-  <div class="send-modal" role="dialog" aria-modal="true" aria-labelledby="send-modal-title"
-       (click)="$event.stopPropagation()">
-    <div class="send-modal__header">
-      <h3 id="send-modal-title">Send Proposal for Approval</h3>
-      <button type="button" class="send-modal__close" (click)="closeSendModal()" aria-label="Close">&times;</button>
-    </div>
-    <div class="send-modal__body">
-      @if (sendTarget(); as target) {
-        <p class="send-modal__subtitle">Send <strong>{{ target.projectTitle }}</strong> to an approval workflow.</p>
-      }
-      @if (sendError()) {
-        <div class="alert alert--error">{{ sendError() }}</div>
-      }
-      <div class="form-group">
-        <label for="workflow-select">Workflow <span class="required">*</span></label>
-        <select id="workflow-select" class="form-control"
-                [ngModel]="selectedWorkflowId()"
-                (ngModelChange)="selectedWorkflowId.set($event)"
-                [disabled]="workflowsLoading() || sending()">
-          <option value="">{{ workflowsLoading() ? 'Loading workflows…' : 'Select workflow…' }}</option>
-          @for (w of workflows(); track w.id) {
-            <option [value]="w.id">{{ w.name }} ({{ w.stageCount }} stage{{ w.stageCount === 1 ? '' : 's' }})</option>
-          }
-        </select>
-        @if (!workflowsLoading() && workflows().length === 0) {
-          <span class="form-hint form-hint--warn">No active workflows. Create one in Admin → Workflows.</span>
+  @if (sendModalOpen()) {
+    <div class="send-modal-backdrop" (click)="closeSendModal()"></div>
+    <div class="send-modal" role="dialog" aria-modal="true" aria-labelledby="send-modal-title">
+      <div class="send-modal__header">
+        <h3 id="send-modal-title">Send Proposal for Approval</h3>
+        <button type="button" class="send-modal__close" (click)="closeSendModal()" aria-label="Close">&times;</button>
+      </div>
+      <div class="send-modal__body">
+        @if (sendTarget(); as target) {
+          <p class="send-modal__subtitle">
+            Send <strong>{{ target.projectTitle }}</strong> to an approval workflow.
+          </p>
         }
+        @if (sendError()) {
+          <div class="alert alert--error">{{ sendError() }}</div>
+        }
+
+        <!-- Workflow dropdown -->
+        <div class="form-group">
+          <label class="form-label" for="workflow-select">
+            Workflow <span class="required">*</span>
+          </label>
+          @if (workflowsLoading()) {
+            <p class="form-hint">Loading workflows…</p>
+          } @else if (workflows().length === 0) {
+            <p class="form-hint form-hint--warn">No active workflows found. Ask an Admin to create one first.</p>
+          } @else {
+            <select id="workflow-select" class="form-control"
+                    [ngModel]="selectedWorkflowId()"
+                    (ngModelChange)="selectedWorkflowId.set($event)"
+                    [disabled]="sending()">
+              <option value="">— Select a workflow —</option>
+              @for (w of workflows(); track w.id) {
+                <option [value]="w.id">
+                  {{ w.name }} &nbsp;({{ w.stageCount }} stage{{ w.stageCount === 1 ? '' : 's' }})
+                </option>
+              }
+            </select>
+          }
+        </div>
+
+        <!-- Comment (optional / nullable) -->
+        <div class="form-group">
+          <label class="form-label" for="send-comment">
+            Comment <span class="optional">(optional)</span>
+          </label>
+          <textarea id="send-comment" class="form-control" rows="3"
+                    [ngModel]="sendComment()"
+                    (ngModelChange)="sendComment.set($event)"
+                    [disabled]="sending()"
+                    placeholder="Add any instructions for the first approver… (leave blank if none)"></textarea>
+        </div>
       </div>
-      <div class="form-group">
-        <label for="send-comment">Comment <span class="optional">(optional)</span></label>
-        <textarea id="send-comment" class="form-control" rows="3"
-                  [ngModel]="sendComment()"
-                  (ngModelChange)="sendComment.set($event)"
-                  [disabled]="sending()"
-                  placeholder="Add instructions for the approver…"></textarea>
+      <div class="send-modal__footer">
+        <button type="button" class="btn btn-ghost" (click)="closeSendModal()" [disabled]="sending()">Cancel</button>
+        <button type="button" class="btn btn-primary" (click)="confirmSend()"
+                [disabled]="sending() || !selectedWorkflowId() || workflowsLoading()">
+          @if (sending()) {
+            <span class="spinner spinner--white spinner--sm"></span> Sending…
+          } @else {
+            Send for Approval
+          }
+        </button>
       </div>
     </div>
-    <div class="send-modal__footer">
-      <button type="button" class="btn btn-ghost" (click)="closeSendModal()" [disabled]="sending()">Cancel</button>
-      <button type="button" class="btn btn-primary" (click)="confirmSend()"
-              [disabled]="sending() || !selectedWorkflowId() || workflows().length === 0">
-        @if (sending()) { <span class="spinner spinner--white spinner--sm"></span> Sending… }
-        @else { Send Proposal }
-      </button>
-    </div>
-  </div>
-}
+  }
+
+</div>

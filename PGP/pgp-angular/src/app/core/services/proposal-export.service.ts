@@ -20,7 +20,7 @@ export class ProposalExportService {
   private readonly BORDER_B     = 220;
 
   // ── USD → INR rate (mirrors backend constant) ─────────────────────────────
-  private readonly USD_INR = 83.5;
+  private readonly USD_INR = 94.50;
 
   // ────────────────────────────────────────────────────────────────────────────
   //  PDF EXPORT

@@ -33,6 +33,9 @@ export class AppShellComponent implements OnInit, OnDestroy {
     '/admin/profile':          'My Profile',
     '/admin/workflows':        'Approval Workflows',
     '/admin/workflows/create': 'Create Workflow',
+    '/admin/rate-cards':       'Rate Card Management',
+    '/admin/audit-log':        'Audit Log',
+    '/sales/audit-log':        'My Activity Log',
     '/sales/proposals':     'Proposals',
     '/sales/approvals':     'My Pending Approvals',
     '/sales/approvals/review': 'Review Proposal',
@@ -92,6 +95,8 @@ export class AppShellComponent implements OnInit, OnDestroy {
         { label: 'Team Members',   route: '/admin/users',        icon: 'users' },
         { label: 'Add Member',     route: '/admin/users/create', icon: 'user-plus' },
         { label: 'Workflows',      route: '/admin/workflows',    icon: 'workflow' },
+        { label: 'Rate Cards',     route: '/admin/rate-cards',   icon: 'rate-card' },
+        { label: 'Audit Log',      route: '/admin/audit-log',    icon: 'audit-log' },
         { label: 'All Proposals',  route: '/sales/proposals',    icon: 'proposals' },
         { label: 'Approval Tasks', route: '/sales/approvals',    icon: 'workflow' },
         { label: 'My Profile',     route: '/admin/profile',      icon: 'profile', exact: true }
@@ -99,9 +104,10 @@ export class AppShellComponent implements OnInit, OnDestroy {
     }
     if (this.isSalesRep) {
       return [
-        { label: 'My Proposals', route: '/sales/proposals', icon: 'proposals', exact: true },
-        { label: 'New Intake',   route: '/sales/intake',    icon: 'plus', exact: true },
-        { label: 'My Profile',   route: '/sales/profile',   icon: 'profile', exact: true }
+        { label: 'My Proposals', route: '/sales/proposals',  icon: 'proposals', exact: true },
+        { label: 'New Intake',   route: '/sales/intake',     icon: 'plus', exact: true },
+        { label: 'My Activity',  route: '/sales/audit-log',  icon: 'audit-log' },
+        { label: 'My Profile',   route: '/sales/profile',    icon: 'profile', exact: true }
       ];
     }
     if (this.isFinancer || this.isDelivery) {
@@ -112,6 +118,7 @@ export class AppShellComponent implements OnInit, OnDestroy {
     }
     return [
       { label: 'All Proposals', route: '/sales/proposals', icon: 'proposals', exact: true },
+      { label: 'My Activity',   route: '/sales/audit-log', icon: 'audit-log' },
       { label: 'My Profile',    route: '/sales/profile',   icon: 'profile', exact: true }
     ];
   }

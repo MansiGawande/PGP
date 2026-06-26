@@ -172,9 +172,9 @@ export interface ProposalVersion {
 }
 
 export interface RateCardEntry {
-  id:         number;
-  roleName:   string;
-  hourlyRate: number;
+  id:          number;
+  roleName:    string;
+  monthlyRate: number;
 }
 
 export interface TimelineRuleEntry {
@@ -213,6 +213,13 @@ export interface CreateProposalRequest {
   geography?: string;
 }
 
+export interface ProposalDocumentSummary {
+  id: number;
+  fileName: string;
+  fileUrl: string;
+  fileType: string;
+}
+
 export interface ProposalResponse {
   id: number;
   projectTitle: string;
@@ -237,6 +244,7 @@ export interface ProposalResponse {
   createdByUserId: string;
   documentCount: number;
   inApprovalWorkflow?: boolean;
+  documents: ProposalDocumentSummary[];
 }
 
 export const PROJECT_TYPES = [

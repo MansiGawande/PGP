@@ -83,7 +83,7 @@
           "defaultConfiguration": "production"
         },
         "serve": {
-          "builder": "@angular/build:dev-server",
+          "builder": "@angular/build:dev-server", 
           "configurations": {
             "production": {
               "buildTarget": "pgp-angular:build:production"

@@ -154,30 +154,29 @@
 }
 
 /* ── Proposal cells ──────────────────────────────────────── */
+.col-project { min-width: 160px; max-width: 240px; }
+.col-docs    { min-width: 140px; max-width: 220px; }
+.col-actions { white-space: nowrap; width: 1%; }
+
+/* Project column — title + single-line meta, no tag pills */
 .proposal-title {
   font-weight: 600;
   color: var(--color-text);
   font-size: 13px;
   line-height: 1.4;
+  white-space: normal;
+  word-break: break-word;
 }
-
-.proposal-tags {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px;
-  margin-top: 4px;
-}
-
-.tag {
-  font-size: 10px;
-  padding: 1px 6px;
-  border-radius: 999px;
-  background: #f1f5f9;
+.proposal-meta {
+  font-size: 11px;
   color: var(--color-text-muted);
-  border: 1px solid var(--color-border);
-
-  &--geo { background: #e0f2fe; color: #0369a1; border-color: #bae6fd; }
+  margin-top: 3px;
 }
+
+/* Generic cell helpers */
+.cell-main  { font-size: 13px; color: var(--color-text); font-weight: 500; }
+.cell-sub   { font-size: 11px; color: var(--color-text-muted); margin-top: 2px; }
+.cell-empty { color: var(--color-text-light); font-size: 13px; }
 
 /* ── Status badge ────────────────────────────────────────── */
 .status-badge {
@@ -195,84 +194,79 @@
   &--generated{ background: #f3e8ff; color: #6b21a8; }
 }
 
-/* ── Doc count ───────────────────────────────────────────── */
-.doc-count {
+/* ── Doc links ───────────────────────────────────────────── */
+.doc-list {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.doc-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
   font-size: 12px;
-  font-weight: 600;
-  width: 24px;
-  height: 24px;
-  border-radius: 50%;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  background: var(--color-bg);
-  color: var(--color-text-muted);
-
-  &--has { background: #dbeafe; color: var(--color-primary); }
-}
-
-/* ── Action button group ─────────────────────────────────── */
-.btn-group {
-  display: inline-flex;
-  align-items: stretch;
-  flex-wrap: wrap;
-  gap: 0;
-  border-radius: var(--radius-md);
-  overflow: hidden;
-  background: var(--color-surface);
-
-  > .btn {
-    border-radius: 0;
-    border: none;
-    box-shadow: none;
-    margin: 0;
-
-    &:not(:last-child) {
-      border-right: 1px solid var(--color-border);
-    }
-
-    &:hover { transform: none; }
-  }
-
-  > .btn-secondary {
-    background: var(--color-surface);
-    color: var(--color-primary);
-    border: none;
-
-    &:hover { background: #eff6ff; }
-  }
-
-  > .btn-ai {
-    border-radius: 0;
-  }
-}
-
-.btn-sm { padding: 5px 12px; font-size: 12px; }
-
-/* Generate Proposal button / link */
-.btn-ai {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  background: linear-gradient(135deg, #6366f1, #8b5cf6);
-  color: #fff !important;
-  border: none;
-  border-radius: var(--radius-md);
-  font-weight: 600;
-  cursor: pointer;
-  white-space: nowrap;
+  color: var(--color-primary);
   text-decoration: none;
-  transition: opacity .2s;
+  max-width: 200px;
 
-  &:hover { opacity: .88; }
-
-  &[disabled] {
-    opacity: .45;
-    cursor: not-allowed;
-    pointer-events: none;
+  &:hover {
+    text-decoration: underline;
+    color: var(--color-primary-dark, #1d4ed8);
   }
 
-  svg { flex-shrink: 0; }
+  svg { flex-shrink: 0; opacity: .8; }
+
+  &__name {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 165px;
+  }
+}
+
+/* ── Action buttons ──────────────────────────────────────── */
+.action-btns {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: nowrap;
+}
+
+/* Outlined "View" — neutral ghost with border */
+.btn-outline {
+  display: inline-flex;
+  align-items: center;
+  background: transparent;
+  color: var(--color-text-muted);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md, 6px);
+  padding: 5px 12px;
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background var(--transition-fast), color var(--transition-fast);
+
+  &:hover {
+    background: var(--color-surface-alt);
+    color: var(--color-text);
+    border-color: var(--color-text-muted);
+  }
+}
+
+/* "In Review" pill — non-interactive status indicator */
+.badge-review {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 10px;
+  font-size: 11px;
+  font-weight: 600;
+  border-radius: 999px;
+  background: #dbeafe;
+  color: #1e40af;
+  white-space: nowrap;
 }
 
 /* ── Pagination bar ──────────────────────────────────────── */
@@ -426,3 +420,11 @@
 
 .required { color: var(--color-error); }
 .optional { color: var(--color-text-light); font-size: 12px; font-weight: 400; }
+
+.form-label {
+  display: block;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--color-text);
+  margin-bottom: 6px;
+}

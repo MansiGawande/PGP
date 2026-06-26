@@ -69,7 +69,7 @@
             <tr>
               <th>Member</th>
               <th>Email</th>
-              <th>Phone</th>
+              <th style="text-align: center;">Phone</th>
               <th>Role</th>
               <th>Joined</th>
               <th>Actions</th>
@@ -83,7 +83,7 @@
               <th></th>
             </tr>
           </thead>
-          <tbody>
+          <tbody style="text-align: center;">
             @for (user of filtered; track user.id) {
               <tr>
                 <td>
@@ -97,7 +97,7 @@
                   </div>
                 </td>
                 <td>{{ user.email }}</td>
-                <td>{{ user.phoneNumber || '—' }}</td>
+                <td style="text-align: center;">{{ user.phoneNumber || '—' }}</td>
                 <td>
                   <span class="badge"
                         [class.badge--sales]="user.role === 'SalesRepresentative'"

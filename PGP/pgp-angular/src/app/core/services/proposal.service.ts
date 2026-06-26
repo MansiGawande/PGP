@@ -27,6 +27,11 @@ export class ProposalService {
     return this.http.get<ProposalResponse>(`${this.apiUrl}/my/draft`);
   }
 
+  /** Permanently deletes the user's draft proposal. */
+  deleteDraft(id: number) {
+    return this.http.delete<void>(`${this.apiUrl}/${id}/draft`);
+  }
+
   getMyProposals() {
     return this.http.get<ProposalResponse[]>(`${this.apiUrl}/my`);
   }
@@ -116,6 +121,20 @@ export class ProposalService {
 
   getRateCards() {
     return this.http.get<RateCardEntry[]>(`${environment.apiUrl}/rate-cards`);
+  }
+
+  createRateCard(roleName: string, monthlyRate: number) {
+    return this.http.post<RateCardEntry>(`${environment.apiUrl}/rate-cards`, { roleName, monthlyRate });
+  }
+
+  updateRateCard(roleId: number, monthlyRate: number) {
+    return this.http.patch<{ roleId: number; monthlyRate: number }>(
+      `${environment.apiUrl}/rate-cards/${roleId}`, monthlyRate
+    );
+  }
+
+  deleteRateCard(roleId: number) {
+    return this.http.delete<void>(`${environment.apiUrl}/rate-cards/${roleId}`);
   }
 
   getTimelineRules() {

@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { HttpErrorResponse } from '@angular/common/http';
+import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 import { ProposalService } from '../../../core/services/proposal.service';
 import { ProposalExportService } from '../../../core/services/proposal-export.service';
 import {
@@ -10,6 +11,7 @@ import {
   ProposalVersion, FinalProposalDocument, libraryForFileType
 } from '../../../core/models/proposal.model';
 import { AuthService } from '../../../core/services/auth.service';
+import { environment } from '../../../../environments/environment';
 
 type ActiveTab = 'details' | 'analysis' | 'proposal';
 
@@ -67,11 +69,39 @@ export class ProposalDetailComponent implements OnInit {
 
   libraryFor = libraryForFileType;
 
+  /** Backend origin — documents live at /uploads/... served by ASP.NET static files. */
+  private readonly backendOrigin = environment.apiUrl.replace('/api', '');
+
+  /** Absolute URL to the backend-served file (for <a href>, <iframe src>, etc.) */
+  getFileUrl(fileUrl: string): string {
+    if (!fileUrl) return '#';
+    return fileUrl.startsWith('http') ? fileUrl : `${this.backendOrigin}${fileUrl}`;
+  }
+
+  /** SafeResourceUrl for [src] binding on <iframe> / <object> — bypasses Angular sanitisation. */
+  getSafeFileUrl(fileUrl: string): SafeResourceUrl {
+    return this.sanitizer.bypassSecurityTrustResourceUrl(this.getFileUrl(fileUrl));
+  }
+
+  /**
+   * Microsoft Office Online viewer URL — renders DOCX/XLSX/PPTX in-browser.
+   * Requires the file to be publicly accessible (works on production; localhost will 404).
+   */
+  getOfficeOnlineUrl(fileUrl: string): string {
+    const absoluteUrl = this.getFileUrl(fileUrl);
+    return `https://view.officeapps.live.com/op/view.aspx?src=${encodeURIComponent(absoluteUrl)}`;
+  }
+
+  getSafeOfficeOnlineUrl(fileUrl: string): SafeResourceUrl {
+    return this.sanitizer.bypassSecurityTrustResourceUrl(this.getOfficeOnlineUrl(fileUrl));
+  }
+
   constructor(
     private route: ActivatedRoute,
     private router: Router,
     private proposalSvc: ProposalService,
     private exportSvc: ProposalExportService,
+    private sanitizer: DomSanitizer,
     public  auth: AuthService
   ) {}
 
